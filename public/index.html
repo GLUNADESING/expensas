@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expensas Selin Issa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ececea);--mute:light-dark(#5c5c58,#a3a39e);--plane:light-dark(#d8d8d4,#2c2c2a);--soft:light-dark(#efefec,#232322);--line:light-dark(#c4c4bf,#3d3d3a);--yel:#ffe600;--red:light-dark(#c8321f,#ff7a66);--ok:light-dark(#1a7f37,#238636);--okt:light-dark(#1a7f37,#4ac26b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-block:14px}
+.brand{font-weight:600;font-size:17px}
+.brand small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;gap:2px}
+nav a{color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:4px;font-weight:500;font-size:15px}
+nav a:hover{background:var(--soft)}
+nav a[aria-current]{background:var(--ink);color:var(--bg)}
+.spacer{flex:1}
+.save{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+main{padding-block:28px 64px}
+h1{font-weight:300;font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0}
+h2{font-weight:600;font-size:19px;margin:0 0 12px}
+.sub{color:var(--mute);margin-top:6px}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:28px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+button,.btn{font:inherit;font-size:15px;font-weight:500;min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg)}
+button.min{min-height:36px;padding:0 10px;font-size:14px;border-color:var(--line)}
+button.del{border-color:var(--line);color:var(--red)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:9px 10px;min-height:44px;width:100%}
+input.n{text-align:right;font-variant-numeric:tabular-nums}
+label.f{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.grid{display:grid;gap:12px}
+.panel{background:var(--soft);border-radius:6px;padding:20px}
+section{margin-top:36px}
+table{border-collapse:collapse;width:100%}
+th{font-size:13px;font-weight:500;color:var(--mute);text-align:left;padding:8px 10px;border-bottom:1px solid var(--ink)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.b{font-weight:600}
+.tag{display:inline-block;font-size:13px;font-weight:500;padding:2px 9px;border-radius:20px;background:var(--plane);white-space:nowrap}
+.tag.PAGADO{background:var(--ok);color:#fff}
+.tag.VENCIDO{background:var(--red);color:#fff}
+.tag.PARCIAL{background:transparent;border:1px solid var(--ink)}
+.note{padding:12px 16px;border-radius:4px;background:var(--soft);border-left:4px solid var(--ink);margin-bottom:20px;font-size:15px}
+.note.warn{border-left-color:var(--red)}
+.scroll{overflow-x:auto}
+/* panel */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.fig{background:var(--bg);padding:18px}
+.fig span{display:block;font-size:13px;color:var(--mute)}
+.fig b{display:block;font-weight:300;font-size:clamp(22px,2.6vw,30px);font-variant-numeric:tabular-nums;line-height:1.15;margin-top:4px}
+.fig.alert b{color:var(--red)}
+.fig small{color:var(--mute);font-size:13px}
+.prog{height:10px;background:var(--plane);border-radius:5px;overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;background:var(--ok)}
+.pg{color:var(--okt);font-weight:600}
+.bld{background:var(--plane);border-radius:6px;padding:22px 22px 0;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.roof{height:14px;background:var(--ink);margin:0 -8px;border-radius:2px 2px 0 0}
+.floor{display:grid;grid-template-columns:44px minmax(0,1fr);border-left:3px solid var(--ink);border-right:3px solid var(--ink);background:var(--bg)}
+.floor + .floor{border-top:1px solid var(--line)}
+.fl{font-size:13px;color:var(--mute);padding:10px 6px;border-right:1px solid var(--line);display:flex;align-items:center}
+.wins{display:flex;flex-wrap:wrap;gap:8px;padding:10px}
+.win{border:1px solid var(--ink);border-radius:3px;padding:6px 10px;min-width:104px;background:var(--bg);cursor:pointer;text-align:left;min-height:auto;font-size:14px}
+.win b{display:block;font-size:16px}
+.win.PAGADO{background:var(--ok);border-color:var(--ok);color:#fff}
+.win.VENCIDO{border:2px solid var(--red)}
+.win.VENCIDO b{color:var(--red)}
+.ground{height:18px;background:var(--ink);margin:0 -22px;display:flex;justify-content:center}
+.ground i{width:64px;background:var(--yel)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border:1px solid var(--ink);vertical-align:-1px;margin-right:5px;border-radius:2px}
+/* liquidacion */
+.rowg{display:grid;grid-template-columns:minmax(0,1fr) 170px 44px;gap:8px;margin-bottom:8px}
+.rowg.nro{grid-template-columns:30px minmax(0,1fr) 170px 44px;align-items:center}
+.rowg.nro>i{font-style:normal;font-weight:600;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.tot{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);padding-top:12px;margin-top:6px;font-weight:600}
+.tot b{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cc{border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:12px;background:var(--bg)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+/* comprobante */
+dialog{border:0;padding:0;border-radius:8px;max-width:min(860px,96vw);width:100%;background:var(--bg);color:var(--ink);max-height:94vh}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dbar{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px;background:var(--soft);border-bottom:1px solid var(--line);z-index:1}
+.dbar .msg{margin-right:auto;align-self:center;font-size:14px;color:var(--mute)}
+.paper{background:#fff;color:#111;padding:clamp(18px,4vw,40px);font-size:14px;position:relative;color-scheme:light}
+.paper .tit{text-align:center;border-bottom:2px solid #111;padding-bottom:10px}
+.paper .tit b{display:block;font-size:22px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+.paper .uni{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 18px;background:#f1f1ee;border:1px solid #c4c4bf;padding:12px;margin-top:14px;align-items:center}
+.paper .uni .cod{grid-row:span 2;text-align:center;border-right:1px solid #c4c4bf;padding-right:18px}
+.paper .uni .cod b{display:block;font-size:26px}
+.paper .uni .cod span,.paper .k{color:#5c5c58}
+.paper .ln{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #ddd}
+.paper .ln span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.paper .ln.dot{border-bottom:1px dotted #bbb;padding:4px 0}
+.paper .big{display:flex;justify-content:space-between;align-items:center;background:var(--yel);color:#111;padding:10px 16px;margin-top:8px;font-weight:700}
+.paper .big span:last-child{font-size:24px;font-variant-numeric:tabular-nums}
+.paper h4{font-size:12px;font-weight:700;letter-spacing:.06em;margin:20px 0 4px;border-bottom:1px solid #555;padding-bottom:3px}
+.paper .foot{margin-top:18px;border-top:2px solid #111;padding-top:10px;font-size:13px}
+.paper .foot p{margin:4px 0}
+.paper .bank{background:#f1f1ee;padding:8px;margin-top:6px}
+.stamp{position:absolute;top:22px;right:26px;border:3px solid #1a7f37;color:#1a7f37;padding:2px 10px;font-weight:700;letter-spacing:.15em;transform:rotate(-10deg);font-size:18px}
+@media(max-width:860px){.hero,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:13px}.stack td:empty{display:none}.rowg{grid-template-columns:minmax(0,1fr) 120px 44px}.rowg.nro{grid-template-columns:24px minmax(0,1fr) 110px 44px}.figs{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.prog i{transition:width .4s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="brand" id="brand">Edificio SELIN ISSA<small>Liquidación de expensas</small></div>
+  <nav id="nav">
+    <a href="#panel">Panel</a><a href="#liquidacion">Liquidación</a><a href="#conceptos">Conceptos</a><a href="#cobranzas">Cobranzas</a><a href="#unidades">Unidades</a><a href="#ajustes">Ajustes</a>
+  </nav>
+  <div class="spacer"></div>
+  <div class="save"><select id="periodo" aria-label="Período"></select><span id="estadoGuardado">Cargando…</span><button class="pri" id="guardar" hidden>Guardar</button></div>
+</div></header>
+<main class="band"><div class="wrap" id="app">Cargando…</div></main>
+<dialog id="dlg"><div class="dbar"><span class="msg" id="dmsg"></span><span id="dacts"></span><button id="dcerrar">Cerrar</button></div><div id="dbody"></div></dialog>
+<script src="/vendor/jspdf.umd.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const nf = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pf = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+const $$ = c => (c < 0 ? '-' : '') + '$ ' + nf.format(Math.abs(c) / 100);
+const num = c => nf.format(c / 100);
+const pct = p => pf.format(p / 10000) + '%';
+const periodo = L => `${MESES[L.mes - 1]} / ${L.anio}`;
+const fch = s => s ? s.split('-').reverse().join('/') : '—';
+const t0 = new Date();
+const HOY = `${t0.getFullYear()}-${String(t0.getMonth() + 1).padStart(2, '0')}-${String(t0.getDate()).padStart(2, '0')}`;
+const cod = u => `${u.piso}°${u.depto}`;
+const sum = a => a.reduce((x, y) => x + y, 0);
+
+/* ───── Cálculos (centavos enteros; porcentual ×10.000) ───── */
+function escalar(s, dec) {
+  const neg = s[0] === '-'; s = s.replace('-', '');
+  const [e, f = ''] = s.split('.'); const fp = (f + '0'.repeat(dec + 1)).slice(0, dec + 1);
+  let n = BigInt(e) * 10n ** BigInt(dec) + BigInt(fp.slice(0, dec) || '0'); if (+fp[dec] >= 5) n++;
+  return Number(neg ? -n : n);
+}
+function parseMonto(str) {
+  let s = String(str).replace(/[$\s]/g, ''); if (!s) return NaN;
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  else if ((s.match(/\./g) || []).length > 1 || /^-?\d{1,3}\.\d{3}$/.test(s)) s = s.replace(/\./g, '');
+  return /^-?\d+(\.\d+)?$/.test(s) ? escalar(s, 2) : NaN;
+}
+function parsePct(str) { const s = String(str).replace(/[%\s]/g, '').replace(',', '.'); return /^\d+(\.\d+)?$/.test(s) ? escalar(s, 4) : NaN; }
+const redondeo = (n, d) => Number((n * 2n + d) / (2n * d));
+const prorratear = (total, p) => redondeo(BigInt(total) * BigInt(p), 1000000n);
+function mesesMora(v, p) {
+  if (p <= v) return 0;
+  const [vy, vm, vd] = v.split('-').map(Number), [py, pm, pd] = p.split('-').map(Number);
+  let m = (py - vy) * 12 + (pm - vm); if (pd > vd) m++; return Math.max(1, m);
+}
+const recargo = (base, pctRec, meses) => meses ? redondeo(BigInt(base) * BigInt(pctRec) * BigInt(meses), 1000000n) : 0;
+function vencDefault(mes, anio, dia) {
+  const m = mes === 12 ? 1 : mes + 1, a = mes === 12 ? anio + 1 : anio;
+  const ult = new Date(a, m, 0).getDate();
+  return `${a}-${String(m).padStart(2, '0')}-${String(Math.min(dia, ult)).padStart(2, '0')}`;
+}
+function avanzar(d, o, n) {
+  return d.replace(/(cup[oó]n|cuota)(\s*)(\d+)(\s*\/\s*)(\d+)/gi, (_, w, e, a, s, t) => `${w}${e}${Math.min(+a + 1, +t)}${s}${t}`)
+    .replace(/\b(\d{1,2})\/(\d{4})\b/g, (m, mm, yy) => +mm === o.mes && +yy === o.anio ? `${String(n.mes).padStart(2, '0')}/${n.anio}` : m);
+}
+
+/* ───── Estado ───── */
+let S, liqId, dirty = false, abierto = null, REV = 0, guardando = false, tAuto = null;
+const nid = p => p + (++S.seq);
+const L = () => S.liqs.find(l => l.id === liqId) || S.liqs[0];
+const activas = () => S.unidades.filter(u => u.activa).sort((a, b) => a.piso - b.piso || a.depto.localeCompare(b.depto, 'es', { numeric: true }));
+const totalGastos = l => sum(l.gastos.map(g => g.m));
+// Catálogo de conceptos: los guardados y todos los usados en cualquier liquidación (con su último monto)
+function catalogo() { const m = new Map(); (S.catalogo || []).forEach(x => m.set(x.d, x.m)); S.liqs.forEach(li => li.conceptos.forEach(c => m.set(c.d, c.m))); return [...m].map(([d, v]) => ({ d, m: v })).sort((a, b) => a.d.localeCompare(b.d, 'es')); }
+const aplica = (g, u) => !(g.ex || []).includes(u.id);
+function cuota(l, u) {
+  const T = sum(l.gastos.filter(g => aplica(g, u)).map(g => g.m)), com = prorratear(T, u.pct);
+  const adic = l.conceptos.filter(c => c.asig[u.id] != null).map(c => ({ d: c.d, m: c.asig[u.id] }));
+  const aj = l.aj[u.id] || { rec: 0, saf: 0 };
+  const base = com + sum(adic.map(a => a.m));
+  const total = Math.max(0, base + aj.rec - aj.saf);
+  const pagos = l.pagos.filter(p => p.u === u.id), pagado = sum(pagos.map(p => p.m));
+  const estado = pagado <= 0 ? (total <= 0 ? 'PAGADO' : 'PENDIENTE') : pagado >= total ? 'PAGADO' : 'PARCIAL';
+  const vencida = estado !== 'PAGADO' && HOY > l.venc;
+  const meses = vencida ? mesesMora(l.venc, HOY) : 0;
+  const moraSug = Math.max(0, recargo(base, S.config.recargo, meses) - aj.rec);
+  return { u, T, com, adic, aj, base, total, pagos, pagado, saldo: Math.max(0, total - pagado), estado, vencida, meses, moraSug, vis: vencida ? 'VENCIDO' : estado };
+}
+const ESTADO = { PENDIENTE: 'Pendiente', PARCIAL: 'Pago parcial', PAGADO: 'Pagado', VENCIDO: 'Vencido', BORRADOR: 'Borrador', CERRADA: 'Cerrada' };
+const tag = e => `<span class="tag ${e}">${ESTADO[e]}</span>`;
+
+function cambio(rerender = true) {
+  dirty = true; S.rev++;
+  pintarGuardado(); if (rerender) render();
+  // Guardado automático en la base, 1,5 s después del último cambio
+  clearTimeout(tAuto); tAuto = setTimeout(guardar, 1500);
+}
+function pintarGuardado(msg) {
+  const g = $('#guardar'), e = $('#estadoGuardado');
+  g.hidden = !dirty || guardando;
+  e.textContent = msg || (guardando ? 'Guardando…' : dirty ? 'Cambios sin guardar' : 'Guardado');
+}
+async function guardar() {
+  clearTimeout(tAuto);
+  if (!dirty || guardando) return;
+  guardando = true; pintarGuardado();
+  const enviado = S.rev;
+  try {
+    const r = await fetch('/api/estado', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ estado: S, revision: REV }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(d.error || 'error ' + r.status), { code: d.code });
+    REV = d.revision;
+    if (S.rev === enviado) dirty = false;
+    guardando = false; pintarGuardado();
+    if (dirty) { clearTimeout(tAuto); tAuto = setTimeout(guardar, 800); }
+  } catch (e) {
+    guardando = false;
+    pintarGuardado(e.code === 'conflict' ? 'Otra persona guardó cambios: recargá la página' : 'No se pudo guardar: ' + e.message);
+  }
+}
+addEventListener('beforeunload', ev => { if (dirty) { ev.preventDefault(); ev.returnValue = ''; } });
+
+/* ───── Vistas ───── */
+const VISTAS = { panel, liquidacion, conceptos, cobranzas, unidades, ajustes };
+function render() {
+  const v = VISTAS[location.hash.slice(1)] ? location.hash.slice(1) : 'panel';
+  document.querySelectorAll('#nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + v));
+  const sel = $('#periodo');
+  sel.innerHTML = [...S.liqs].sort((a, b) => b.anio - a.anio || b.mes - a.mes).map(l => `<option value="${esc(l.id)}"${l.id === L().id ? ' selected' : ''}>${esc(periodo(l))}</option>`).join('');
+  $('#brand').firstChild.textContent = S.config.nombre;
+  $('#app').innerHTML = VISTAS[v]();
+}
+
+function panel() {
+  const l = L(), cs = activas().map(u => cuota(l, u));
+  const liq = sum(cs.map(c => c.total)), rec = sum(cs.map(c => c.pagado)), pend = sum(cs.map(c => c.saldo));
+  const mor = cs.filter(c => c.vencida), sp = sum(S.unidades.filter(u => u.activa).map(u => u.pct));
+  const pisos = [...new Set(cs.map(c => c.u.piso))].sort((a, b) => b - a);
+  const av = liq ? Math.round(rec / liq * 100) : 0;
+  return `
+  <div class="head"><div><h1>${esc(periodo(l))}</h1><div class="sub">Vence el ${fch(l.venc)} · ${tag(l.estado)} · ${cs.length} ${cs.length === 1 ? 'unidad' : 'unidades'}</div></div>
+  <div class="acts"><button data-a="ir" data-v="cobranzas">Registrar pagos</button><button class="pri" data-a="pdfTodos">PDF de todos los comprobantes</button></div></div>
+  ${sp !== 1000000 ? `<div class="note warn">La suma de porcentuales de las unidades activas es <b>${pct(sp)}</b>; debería ser 100%. Cargá el resto en <a href="#unidades">Unidades</a>.</div>` : ''}
+  <div class="hero">
+    <div class="figs">
+      <div class="fig"><span>Total gastos a liquidar</span><b>${$$(totalGastos(l))}</b><small>${l.gastos.length} gastos comunes</small></div>
+      <div class="fig"><span>Recaudado</span><b class="${rec ? 'pg' : ''}">${$$(rec)}</b><small>${av}% de ${$$(liq)}</small><div class="prog"><i style="width:${av}%"></i></div></div>
+      <div class="fig"><span>Pendiente de cobro</span><b>${$$(pend)}</b><small>${cs.filter(c => c.estado !== 'PAGADO').length} sin saldar</small></div>
+      <div class="fig ${mor.length ? 'alert' : ''}"><span>Unidades morosas</span><b>${mor.length}</b><small>${mor.length ? 'con mora: ' + $$(sum(mor.map(c => c.saldo + c.moraSug))) : 'al día'}</small></div>
+    </div>
+    <div>
+      <div class="bld" aria-label="Edificio por pisos"><div class="roof"></div>
+      ${pisos.map(p => `<div class="floor"><div class="fl">${p === 0 ? 'PB' : p + '°'}</div><div class="wins">${cs.filter(c => c.u.piso === p).map(c => `<button class="win ${c.vis}" data-a="comp" data-u="${esc(c.u.id)}"><b>${esc(cod(c.u))}</b>${$$(c.vencida ? c.saldo + c.moraSug : c.total)}</button>`).join('')}</div></div>`).join('') || '<div class="floor"><div class="fl">—</div><div class="wins">Sin unidades</div></div>'}
+      <div class="ground"><i></i></div></div>
+      <div class="legend"><span><i style="background:var(--ok);border-color:var(--ok)"></i>Pagado</span><span><i></i>Pendiente</span><span><i style="border:2px solid var(--red)"></i>Vencido (monto con mora)</span><span>Tocá un depto para ver su comprobante</span></div>
+    </div>
+  </div>
+  <section><h2>Estado por unidad</h2><div class="scroll"><table class="stack"><thead><tr><th>Unidad</th><th>Propietario</th><th>Inquilino</th><th class="r">Total</th><th class="r">Pagado</th><th class="r">Saldo</th><th>Estado</th></tr></thead><tbody>
+  ${cs.map(c => `<tr><td class="b">${esc(cod(c.u))}</td><td>${esc(c.u.prop)}</td><td>${esc(c.u.inq) || '—'}${c.u.telInq ? `<br><small class="sub">Tel. ${esc(c.u.telInq)}</small>` : ''}</td><td class="r">${$$(c.total)}</td><td class="r${c.pagado ? ' pg' : ''}">${$$(c.pagado)}</td><td class="r b">${$$(c.saldo)}${c.moraSug ? `<br><small style="color:var(--red)">+ ${$$(c.moraSug)} mora</small>` : ''}</td><td>${tag(c.vis)}</td></tr>`).join('')}
+  </tbody></table></div></section>`;
+}
+
+function liquidacion() {
+  const l = L(), ed = l.estado === 'BORRADOR', us = activas(), T = totalGastos(l), cs = us.map(u => cuota(l, u));
+  const dis = ed ? '' : ' disabled', pisos = [...new Set(us.map(u => u.piso))].sort((a, b) => a - b);
+  const nPiso = p => p === 0 ? 'PB' : p + '° piso';
+  const pisoBox = (c, p) => { const uf = us.filter(u => u.piso === p), n = c ? uf.filter(u => c.asig[u.id] != null).length : 0; return `<label class="chip" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" style="width:20px;min-height:20px" ${c ? `data-a="asigPiso" data-id="${esc(c.id)}" data-p="${p}"${n === uf.length ? ' checked' : ''}` : `name="pisos" value="${p}"`}${dis}>${nPiso(p)}${n && n < uf.length ? ` <small>(${n} de ${uf.length})</small>` : ''}</label>`; };
+  return `
+  <div class="head"><div><h1>Liquidación ${esc(periodo(l))}</h1><div class="sub">${tag(l.estado)} · ${ed ? 'Cada cambio recalcula los montos al instante' : 'Cerrada: reabrila para editar'}</div></div>
+  <div class="acts"><button data-a="nueva">Nueva liquidación</button>${ed ? '<button class="pri" data-a="cerrar">Cerrar liquidación</button>' : '<button data-a="reabrir">Reabrir</button>'}<button data-a="pdfTodos">PDF todos</button></div></div>
+  <div class="two">
+    <div>
+      <h2>Gastos comunes a liquidar</h2><p class="sub" style="margin:-8px 0 12px">Se reparten según el porcentual de cada unidad.</p>
+      ${l.gastos.map((g, i) => `<div class="rowg nro"><i>${i + 1}</i><input aria-label="Descripción" id="gd-${esc(g.id)}" data-f="gasto" data-id="${esc(g.id)}" data-k="d" value="${esc(g.d)}"${dis}><input class="n" aria-label="Monto" id="gm-${esc(g.id)}" data-f="gasto" data-id="${esc(g.id)}" data-k="m" value="${num(g.m)}"${dis}><button class="del" data-a="delGasto" data-id="${esc(g.id)}" aria-label="Eliminar gasto"${dis}>✕</button></div>`).join('')}
+      ${ed ? `<form class="rowg nro" data-form="gasto"><i>${l.gastos.length + 1}</i><input id="ng-d" name="d" placeholder="Nuevo gasto (ej. Honorarios)" required><input id="ng-m" class="n" name="m" placeholder="$ 0,00" required><button class="pri" aria-label="Agregar gasto">+</button></form>` : ''}
+      <div class="tot"><span>TOTAL GASTOS A LIQUIDAR</span><b>${$$(T)}</b></div>
+
+      <section><h2>Conceptos adicionales</h2><p class="sub" style="margin:-8px 0 12px">Montos fijos por unidad, fuera del porcentual. A quién se le cobra cada uno se elige en la pestaña <a href="#conceptos">Conceptos</a>.</p>
+      ${l.conceptos.map((c, i) => `<div class="rowg nro"><i>${i + 1}</i><input aria-label="Concepto" list="cat-list" id="cd-${esc(c.id)}" data-f="conc" data-id="${esc(c.id)}" data-k="d" value="${esc(c.d)}"${dis}><input class="n" aria-label="Monto por unidad" id="cm-${esc(c.id)}" data-f="conc" data-id="${esc(c.id)}" data-k="m" value="${num(c.m)}"${dis}><button class="del" data-a="delConc" data-id="${esc(c.id)}" aria-label="Eliminar concepto"${dis}>✕</button></div>`).join('')}
+      ${ed ? `<datalist id="cat-list">${catalogo().map(x => `<option value="${esc(x.d)}"></option>`).join('')}</datalist><form class="rowg nro" data-form="conc"><i>${l.conceptos.length + 1}</i><input id="lc-d" name="d" list="cat-list" placeholder="Nuevo concepto (ej. Mantenimiento ascensores)" required><input id="lc-m" class="n" name="m" placeholder="Monto por unidad" required><button class="pri" aria-label="Agregar concepto adicional">+</button></form>` : ''}
+      <div class="tot"><span>Conceptos adicionales asignados</span><b>${$$(sum(l.conceptos.flatMap(c => Object.values(c.asig))))}</b></div></section>
+    </div>
+    <div>
+      <div class="panel">
+        <h2>Datos del período</h2>
+        <div class="grid">
+          <div><label class="f" for="venc">Fecha de vencimiento</label><input type="date" id="venc" data-f="liq" data-k="venc" value="${esc(l.venc)}"></div>
+          <div><label class="f" for="obs">Observaciones del comprobante</label><textarea id="obs" rows="2" data-f="liq" data-k="obs">${esc(l.obs)}</textarea></div>
+        </div>
+      </div>
+      <section style="margin-top:24px"><h2>Resultado por unidad</h2>
+      <div class="scroll"><table class="stack"><thead><tr><th>Unidad</th><th class="r">%</th><th class="r">Comunes</th><th class="r">Adicionales</th><th class="r">Total</th><th></th></tr></thead><tbody>
+      ${cs.map(c => `<tr><td class="b">${esc(cod(c.u))}</td><td class="r">${pct(c.u.pct)}</td><td class="r">${$$(c.com)}</td><td class="r">${$$(sum(c.adic.map(a => a.m)))}</td><td class="r b">${$$(c.total)}</td><td class="r"><button class="min" data-a="comp" data-u="${esc(c.u.id)}">Comprobante</button></td></tr>`).join('') || '<tr><td colspan="6">Sin unidades activas.</td></tr>'}
+      </tbody></table></div>
+      <div class="tot"><span>Total liquidado</span><b>${$$(sum(cs.map(c => c.total)))}</b></div></section>
+    </div>
+  </div>
+  `;
+}
+
+function conceptos() {
+  const l = L(), ed = l.estado === 'BORRADOR', us = activas(), T = totalGastos(l), cs = us.map(u => cuota(l, u));
+  const dis = ed ? '' : ' disabled', pisos = [...new Set(us.map(u => u.piso))].sort((a, b) => a - b);
+  const nPiso = p => p === 0 ? 'PB' : p + '° piso';
+  const pisoBox = (c, p) => { const uf = us.filter(u => u.piso === p), n = c ? uf.filter(u => c.asig[u.id] != null).length : 0; return `<label class="chip" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" style="width:20px;min-height:20px" ${c ? `data-a="asigPiso" data-id="${esc(c.id)}" data-p="${p}"${n === uf.length ? ' checked' : ''}` : `name="pisos" value="${p}"`}${dis}>${nPiso(p)}${n && n < uf.length ? ` <small>(${n} de ${uf.length})</small>` : ''}</label>`; };
+  return `
+  <div class="head"><div><h1>Conceptos por unidad</h1><div class="sub">${esc(periodo(l))} · ${tag(l.estado)} · Tildá los pisos o las unidades que pagan cada concepto.</div></div>
+  <div class="acts"><button data-a="ir" data-v="liquidacion">Ver gastos comunes</button></div></div>
+  ${ed ? '' : '<div class="note">La liquidación está cerrada: reabrila en la pestaña Liquidación para cambiar asignaciones.</div>'}
+  <section id="gastos-comunes"><h2>Gastos comunes a liquidar</h2><p class="sub" style="margin:-8px 0 12px">Tildá los pisos o unidades que pagan cada gasto; cada unidad lo paga según su porcentual. Los gastos y sus montos se cargan en la pestaña <a href="#liquidacion">Liquidación</a>.</p>
+  <div style="max-width:900px">${l.gastos.map((g, i) => { const n = us.filter(u => aplica(g, u)).length; return `<div class="cc"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;align-items:baseline"><b style="font-size:17px">${i + 1}. ${esc(g.d)}</b><b style="font-variant-numeric:tabular-nums">${$$(g.m)}</b></div>
+        <div class="chips"><span class="sub" style="align-self:center;margin:0 4px 0 0;font-weight:600">Pisos:</span>${pisos.map(p => { const uf = us.filter(u => u.piso === p), k = uf.filter(u => aplica(g, u)).length; return `<label class="chip" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" style="width:20px;min-height:20px" data-a="gPiso" data-id="${esc(g.id)}" data-p="${p}"${k === uf.length ? ' checked' : ''}${dis}>${nPiso(p)}${k && k < uf.length ? ` <small>(${k} de ${uf.length})</small>` : ''}</label>`; }).join('')}</div>
+        <div class="chips"><span class="sub" style="align-self:center;margin:0 4px 0 0">Unidades:</span>${us.map(u => `<button class="chip" aria-pressed="${aplica(g, u)}" data-a="gAsig" data-id="${esc(g.id)}" data-u="${esc(u.id)}"${dis}>${esc(cod(u))}</button>`).join('')}
+        ${ed && us.length > 1 ? `<button class="chip" data-a="gTodas" data-id="${esc(g.id)}">Todas</button>` : ''}</div>
+        <div class="sub" style="font-size:14px">${n === us.length ? 'Lo pagan todas las unidades' : `Lo pagan ${n} de ${us.length} unidades`}, cada una según su porcentual.</div></div>`; }).join('') || '<p class="sub">Sin gastos comunes cargados.</p>'}
+  <div class="tot"><span>Total gastos comunes</span><b>${$$(T)}</b></div></div>
+  ${us.length ? `<div class="scroll" style="margin-top:16px"><table><thead><tr><th>Unidad</th><th class="r">Porcentual</th><th class="r">Gastos comunes</th><th class="r">Conceptos adicionales</th><th class="r">Total</th></tr></thead><tbody>
+  ${cs.map(c => `<tr><td class="b">${esc(cod(c.u))}<br><small class="sub">${esc(c.u.prop)}</small></td><td class="r">${pct(c.u.pct)}</td><td class="r">${$$(c.com)}<br><small class="sub">${pct(c.u.pct)} × ${$$(c.T)}</small></td><td class="r">${$$(sum(c.adic.map(a => a.m)))}</td><td class="r b">${$$(c.base)}</td></tr>`).join('')}
+  </tbody></table></div>` : ''}</section>
+  <div style="max-width:900px">
+      <datalist id="cat-list">${catalogo().map(x => `<option value="${esc(x.d)}"></option>`).join('')}</datalist>
+      <section><h2>Conceptos adicionales</h2><p class="sub" style="margin:-8px 0 12px">Tildá los pisos o unidades que pagan cada concepto. Los conceptos y sus montos se cargan en la pestaña Liquidación.</p>
+      ${l.conceptos.map((c, i) => `<div class="cc"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;align-items:baseline"><b style="font-size:17px">${i + 1}. ${esc(c.d)}</b><span><span class="sub">Monto por unidad:</span> <b style="font-variant-numeric:tabular-nums">${$$(c.m)}</b></span></div>
+        <div class="chips"><span class="sub" style="align-self:center;margin:0 4px 0 0;font-weight:600">Pisos:</span>${pisos.map(p => pisoBox(c, p)).join('')}</div>
+        <div class="chips"><span class="sub" style="align-self:center;margin:0 4px 0 0">Unidades:</span>${us.map(u => `<button class="chip" aria-pressed="${c.asig[u.id] != null}" data-a="asig" data-id="${esc(c.id)}" data-u="${esc(u.id)}"${dis}>${esc(cod(u))}</button>`).join('')}
+        ${ed && us.length > 1 ? `<button class="chip" data-a="asigTodas" data-id="${esc(c.id)}">Todas</button><button class="chip" data-a="asigNinguna" data-id="${esc(c.id)}">Ninguna</button>` : ''}</div>
+        <div class="sub" style="font-size:14px">Total del concepto: ${$$(sum(Object.values(c.asig)))}</div></div>`).join('') || '<p class="sub">Sin conceptos adicionales. Cargalos en la pestaña <a href="#liquidacion">Liquidación</a>.</p>'}
+      </section>
+  </div>
+  ${l.conceptos.length && us.length ? `<section id="por-unidad"><h2>Conceptos por unidad funcional</h2><p class="sub" style="margin:-8px 0 12px">Marcá qué concepto paga cada unidad. Los montos se cargan en la pestaña Liquidación.</p>
+  <div class="scroll"><table><thead><tr><th>Unidad</th>${l.conceptos.map((c, i) => `<th>${i + 1}. ${esc(c.d)}</th>`).join('')}<th class="r">Total adicionales</th></tr></thead><tbody>
+  ${us.map(u => `<tr><td class="b">${esc(cod(u))}<br><small class="sub">${esc(u.prop)}</small></td>${l.conceptos.map(c => { const on = c.asig[u.id] != null; return `<td><div style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:22px;min-height:22px;flex:none" aria-label="${esc(c.d)} para ${esc(cod(u))}" data-a="asig" data-id="${esc(c.id)}" data-u="${esc(u.id)}"${on ? ' checked' : ''}${dis}>${on ? `<span style="font-variant-numeric:tabular-nums">${$$(c.asig[u.id])}</span>` : '<span class="sub">No aplica</span>'}</div></td>`; }).join('')}<td class="r b">${$$(sum(l.conceptos.map(c => c.asig[u.id] ?? 0)))}</td></tr>`).join('')}
+  </tbody></table></div></section>` : ''}
+  `;
+}
+
+function cobranzas() {
+  const l = L(), cs = activas().map(u => cuota(l, u));
+  return `
+  <div class="head"><div><h1>Cobranzas</h1><div class="sub">${esc(periodo(l))} · vence ${fch(l.venc)} · recargo ${pf.format(S.config.recargo / 10000)}% mensual · hoy ${fch(HOY)}</div></div></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Unidad</th><th>Propietario</th><th class="r">Total</th><th class="r">Pagado</th><th class="r">Saldo</th><th class="r">Mora sugerida</th><th>Estado</th><th></th></tr></thead><tbody>
+  ${cs.map(c => `<tr><td class="b">${esc(cod(c.u))}</td><td>${esc(c.u.prop)}${c.u.inq ? `<br><small class="sub">Inq.: ${esc(c.u.inq)}${c.u.telInq ? ` · Tel. ${esc(c.u.telInq)}` : ''}</small>` : ''}</td><td class="r">${$$(c.total)}</td><td class="r${c.pagado ? ' pg' : ''}">${$$(c.pagado)}</td><td class="r b">${$$(c.saldo)}</td><td class="r" style="color:var(--red)">${c.moraSug ? `+ ${$$(c.moraSug)} (${c.meses} m)` : '—'}</td><td>${tag(c.vis)}</td>
+    <td class="r"><button class="min ${abierto === c.u.id ? 'pri' : ''}" data-a="abrir" data-u="${esc(c.u.id)}">${abierto === c.u.id ? 'Cerrar' : c.estado === 'PAGADO' ? 'Detalle' : 'Cobrar'}</button></td></tr>
+    ${abierto === c.u.id ? `<tr><td colspan="8" style="background:var(--soft)">${formPago(l, c)}</td></tr>` : ''}`).join('')}
+  </tbody></table></div>`;
+}
+function formPago(l, c) {
+  const pagos = c.pagos.length ? `<table style="margin-top:14px;background:var(--bg)"><thead><tr><th>Recibo</th><th>Fecha</th><th class="r">Monto</th><th>Medio</th><th></th></tr></thead><tbody>${c.pagos.map(p => `<tr><td>Nº ${String(p.n).padStart(6, '0')}</td><td>${fch(p.f)}</td><td class="r">${$$(p.m)}</td><td>${esc(p.medio)}${p.comp ? ' · ' + esc(p.comp) : ''}</td><td class="r"><button class="min" data-a="recibo" data-id="${esc(p.id)}">Recibo</button> <button class="min del" data-a="anular" data-id="${esc(p.id)}">Anular</button></td></tr>`).join('')}</tbody></table>` : '';
+  if (c.estado === 'PAGADO') return `<b>Período cancelado.</b>${pagos}`;
+  return `<form data-form="pago" data-u="${esc(c.u.id)}" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end">
+    <div><label class="f" for="pf">Fecha de pago</label><input type="date" id="pf" name="f" value="${HOY}"></div>
+    <div><label class="f" for="pm">Monto pagado</label><input class="n" id="pm" name="m"></div>
+    <div><label class="f" for="pmed">Medio</label><select id="pmed" name="medio"><option>Transferencia</option><option>Efectivo</option><option>Depósito</option><option>Cheque</option></select></div>
+    <div><label class="f" for="pc">Nº comprobante</label><input id="pc" name="comp"></div>
+    <label style="grid-column:1/-1;display:flex;gap:10px;align-items:center" id="pmora"></label>
+    <div style="grid-column:1/-1;display:flex;justify-content:flex-end"><button class="pri">Registrar pago</button></div>
+  </form>${pagos}`;
+}
+function sugerirPago() {
+  const f = document.querySelector('form[data-form=pago]'); if (!f) return;
+  const l = L(), c = cuota(l, S.unidades.find(u => u.id === f.dataset.u));
+  const fecha = f.f.value || HOY, m = mesesMora(l.venc, fecha), r = recargo(c.base, S.config.recargo, m);
+  const aplicar = f.querySelector('#aplica')?.checked ?? true;
+  const rec = aplicar ? Math.max(r, c.aj.rec) : c.aj.rec;
+  f.dataset.rec = rec;
+  $('#pmora').innerHTML = m ? `<input type="checkbox" id="aplica" style="width:22px;min-height:22px"${aplicar ? ' checked' : ''}> Aplicar recargo por mora: ${m} ${m === 1 ? 'mes' : 'meses'} × ${pf.format(S.config.recargo / 10000)}% = <b>${$$(r)}</b>` : '<span>Pago en término: sin recargo.</span>';
+  f.m.value = num(Math.max(0, c.base + rec - c.aj.saf - c.pagado));
+}
+
+function unidades() {
+  const us = [...S.unidades].sort((a, b) => a.piso - b.piso || a.depto.localeCompare(b.depto, 'es', { numeric: true }));
+  const sp = sum(S.unidades.filter(u => u.activa).map(u => u.pct)), e = us.find(u => u.id === abierto);
+  return `
+  <div class="head"><div><h1>Unidades funcionales</h1><div class="sub">Suma de porcentuales activos: <b style="color:${sp === 1000000 ? 'inherit' : 'var(--red)'}">${pct(sp)}</b> de 100%</div></div></div>
+  <form data-form="unidad" class="panel grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));align-items:end">
+    <div><label class="f" for="up">Piso</label><input id="up" name="piso" type="number" required value="${e ? e.piso : ''}"></div>
+    <div><label class="f" for="ud">Departamento</label><input id="ud" name="depto" required value="${esc(e?.depto)}"></div>
+    <div style="grid-column:span 2"><label class="f" for="upr">Propietario/s</label><input id="upr" name="prop" required value="${esc(e?.prop)}"></div>
+    <div style="grid-column:span 2"><label class="f" for="ui">Inquilino</label><input id="ui" name="inq" value="${esc(e?.inq)}"></div>
+    <div><label class="f" for="ut">Teléfono inquilino</label><input id="ut" name="telInq" type="tel" inputmode="tel" placeholder="388 1234567" value="${esc(e?.telInq)}"></div>
+    <div><label class="f" for="upc">Porcentual %</label><input id="upc" name="pct" class="n" required placeholder="1,81" value="${e ? pf.format(e.pct / 10000) : ''}"></div>
+    <label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="ua" name="activa" style="width:22px;min-height:22px"${!e || e.activa ? ' checked' : ''}> Activa</label>
+    <div style="display:flex;gap:8px">${e ? '<button type="button" data-a="cancelU">Cancelar</button>' : ''}<button class="pri">${e ? 'Guardar' : 'Agregar unidad'}</button></div>
+  </form>
+  <section><div class="scroll"><table class="stack"><thead><tr><th>Unidad</th><th>Propietario/s</th><th>Inquilino</th><th class="r">Porcentual</th><th>Estado</th><th></th></tr></thead><tbody>
+  ${us.map(u => `<tr style="${u.activa ? '' : 'opacity:.5'}"><td class="b">${esc(cod(u))}</td><td>${esc(u.prop)}</td><td>${esc(u.inq) || '—'}${u.telInq ? `<br><small class="sub">Tel.: <a href="tel:${esc(u.telInq.replace(/[^\d+]/g, ''))}">${esc(u.telInq)}</a></small>` : ''}</td><td class="r">${pct(u.pct)}</td><td>${u.activa ? 'Activa' : 'Inactiva'}</td><td class="r"><button class="min" data-a="editU" data-u="${esc(u.id)}">Editar</button> <button class="min del" data-a="delU" data-u="${esc(u.id)}">Baja</button></td></tr>`).join('')}
+  </tbody></table></div></section>`;
+}
+
+function ajustes() {
+  const c = S.config, f = (k, l, span) => `<div${span ? ' style="grid-column:span 2"' : ''}><label class="f" for="cf-${k}">${l}</label><input id="cf-${k}" data-f="cfg" data-k="${k}" value="${esc(c[k])}"></div>`;
+  return `
+  <div class="head"><div><h1>Ajustes</h1><div class="sub">Datos que se imprimen en comprobantes y recibos.</div></div></div>
+  <div class="panel grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+    ${f('nombre', 'Nombre del edificio', 1)}${f('direccion', 'Dirección')}${f('admin', 'Administrador')}${f('tel', 'Celular')}
+    ${f('banco', 'Banco')}${f('cuenta', 'Nº de cuenta')}${f('cbu', 'CBU')}${f('alias', 'Alias')}
+    <div><label class="f" for="cf-dia">Día de vencimiento</label><input id="cf-dia" type="number" min="1" max="31" data-f="cfg" data-k="dia" value="${c.dia}"></div>
+    <div><label class="f" for="cf-rec">Recargo mensual por mora %</label><input id="cf-rec" class="n" data-f="cfg" data-k="recargo" value="${pf.format(c.recargo / 10000)}"></div>
+    <div style="grid-column:1/-1"><label class="f" for="cf-ley">Leyenda del comprobante</label><textarea id="cf-ley" rows="2" data-f="cfg" data-k="leyenda">${esc(c.leyenda)}</textarea></div>
+  </div>
+  <p class="sub">El día de vencimiento se usa al crear liquidaciones nuevas: vencen ese día del mes siguiente al período.</p>`;
+}
+
+/* ───── Comprobante y recibo ───── */
+function htmlComprobante(l, c) {
+  const k = S.config;
+  return `<div class="paper">${c.estado === 'PAGADO' ? '<div class="stamp">PAGADO</div>' : ''}
+  <div class="tit"><b>${esc(k.nombre)}</b>${k.direccion ? `<div class="k">${esc(k.direccion)}</div>` : ''}<div style="font-weight:600;margin-top:4px">LIQUIDACIÓN DE EXPENSAS — ${esc(periodo(l).toUpperCase())}</div></div>
+  <div class="uni"><div class="cod"><span>UNIDAD</span><b>${esc(cod(c.u))}</b></div><div><span class="k">Propietario/s:</span> <b>${esc(c.u.prop)}</b></div><div style="text-align:right"><span class="k">Porcentual:</span> <b>${pct(c.u.pct)}</b></div><div><span class="k">Inquilino:</span> ${esc(c.u.inq) || '—'}</div><div style="text-align:right"><span class="k">Vencimiento:</span> <b>${fch(l.venc)}</b></div></div>
+  <div style="margin-top:12px">
+    <div class="ln"><span>Expensas comunes del mes <span class="k">(${pct(c.u.pct)} s/ ${$$(c.T)})</span></span><span>${$$(c.com)}</span></div>
+    ${c.adic.map(a => `<div class="ln"><span>${esc(a.d)}</span><span>${$$(a.m)}</span></div>`).join('')}
+    ${c.aj.rec ? `<div class="ln"><span>Recargo por mora</span><span>${$$(c.aj.rec)}</span></div>` : ''}
+    ${c.aj.saf ? `<div class="ln"><span>Saldo a favor</span><span>- ${$$(c.aj.saf)}</span></div>` : ''}
+    <div class="big"><span>TOTAL A PAGAR</span><span>${$$(c.total)}</span></div>
+    ${c.pagado ? `<div style="text-align:right;font-size:13px;margin-top:4px">Pagado: ${$$(c.pagado)} · Saldo: ${$$(c.saldo)}</div>` : ''}
+  </div>
+  <h4>GASTOS EFECTUADOS EN EL MES</h4>
+  ${l.gastos.filter(g => aplica(g, c.u)).map(g => `<div class="ln dot"><span>${esc(g.d)}</span><span>${$$(g.m)}</span></div>`).join('')}
+  <div class="ln" style="border:0;font-weight:700"><span>TOTAL GASTOS A LIQUIDAR</span><span>${$$(c.T)}</span></div>
+  ${l.obs ? `<p style="border:1px solid #ddd;padding:6px;font-size:13px">${esc(l.obs)}</p>` : ''}
+  <div class="foot"><p><b>${esc(k.leyenda)}</b></p><p>Administrador: <b>${esc(k.admin)}</b> — Cel: ${esc(k.tel)}</p>
+  <p class="bank"><b>Datos para transferencia:</b> ${esc(k.banco)} — Nº CUENTA ${esc(k.cuenta)} — CBU ${esc(k.cbu)} — ALIAS: <b>${esc(k.alias)}</b></p></div></div>`;
+}
+function datosRecibo(pid) {
+  for (const l of S.liqs) { const p = l.pagos.find(x => x.id === pid); if (p) { const u = S.unidades.find(x => x.id === p.u), c = cuota(l, u); return { l, p, u, c, resta: Math.max(0, c.total - sum(c.pagos.filter(x => x.n <= p.n).map(x => x.m))) }; } }
+}
+function htmlRecibo({ l, p, u, c, resta }) {
+  const k = S.config;
+  return `<div class="paper"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid #111;padding-bottom:10px">
+  <div><b style="font-size:20px;text-transform:uppercase">${esc(k.nombre)}</b><div class="k" style="font-size:13px">Administración: ${esc(k.admin)} — Cel: ${esc(k.tel)}</div></div>
+  <div style="text-align:right"><b style="font-size:18px">RECIBO DE PAGO</b><div>Nº ${String(p.n).padStart(6, '0')}</div><div>Fecha: ${fch(p.f)}</div></div></div>
+  <p style="line-height:1.6">Recibimos de <b>${esc(u.inq || u.prop)}</b>${u.inq ? ` (propietario: ${esc(u.prop)})` : ''}, unidad <b>${esc(cod(u))}</b>, la suma de <b>${$$(p.m)}</b> en concepto de expensas del período <b>${esc(periodo(l))}</b>, abonado por ${esc(p.medio.toLowerCase())}${p.comp ? ` (comprobante ${esc(p.comp)})` : ''}.</p>
+  <div class="ln"><span>Expensas comunes</span><span>${$$(c.com)}</span></div>
+  ${c.adic.length ? `<div class="ln"><span>Conceptos adicionales</span><span>${$$(sum(c.adic.map(a => a.m)))}</span></div>` : ''}
+  ${c.aj.rec ? `<div class="ln"><span>Recargo por mora</span><span>${$$(c.aj.rec)}</span></div>` : ''}
+  ${c.aj.saf ? `<div class="ln"><span>Saldo a favor aplicado</span><span>- ${$$(c.aj.saf)}</span></div>` : ''}
+  <div class="ln"><span>Total del período</span><span>${$$(c.total)}</span></div>
+  <div class="big"><span>IMPORTE RECIBIDO</span><span>${$$(p.m)}</span></div>
+  <p style="text-align:right">${resta ? `Saldo pendiente del período: <b>${$$(resta)}</b>` : '<b>Período cancelado en su totalidad.</b>'}</p>
+  <div style="margin:44px 0 0 auto;width:220px;border-top:1px solid #555;text-align:center;font-size:13px;padding-top:4px">${esc(k.admin)}<br>Administración</div></div>`;
+}
+let dlgPdf = null;
+function abrirDlg(html, titulo, pdf) {
+  $('#dbody').innerHTML = html; $('#dmsg').textContent = titulo; dlgPdf = pdf;
+  $('#dacts').innerHTML = '<button class="pri" data-a="dlgPdf">Descargar PDF</button>';
+  $('#dlg').showModal();
+}
+
+/* ───── PDF (jsPDF) ───── */
+function pdfComp(doc, l, c) {
+  const k = S.config, W = 210, M = 16; let y = 18;
+  const t = (s, x, yy, o = {}) => doc.text(String(s), x, yy, o);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(16); t(k.nombre.toUpperCase(), W / 2, y, { align: 'center' });
+  doc.setFontSize(10.5); y += 6; t('LIQUIDACIÓN DE EXPENSAS — ' + periodo(l).toUpperCase(), W / 2, y, { align: 'center' });
+  y += 4; doc.setLineWidth(.6); doc.line(M, y, W - M, y);
+  if (c.estado === 'PAGADO') { doc.setFontSize(14); doc.setDrawColor(26, 127, 55); doc.setTextColor(26, 127, 55); doc.rect(W - M - 34, 8, 32, 9); t('PAGADO', W - M - 18, 14.5, { align: 'center' }); doc.setTextColor(17); doc.setDrawColor(17); }
+  y += 5; doc.setFillColor(241, 241, 238); doc.setDrawColor(196); doc.setLineWidth(.2); doc.rect(M, y, W - 2 * M, 17, 'FD');
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8); t('UNIDAD', M + 14, y + 5, { align: 'center' });
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(16); t(cod(c.u), M + 14, y + 12.5, { align: 'center' });
+  doc.line(M + 28, y + 2, M + 28, y + 15);
+  doc.setFontSize(9.5); doc.setFont('helvetica', 'normal');
+  t('Propietario/s: ', M + 32, y + 7); doc.setFont('helvetica', 'bold'); t(c.u.prop, M + 32 + doc.getTextWidth('Propietario/s: '), y + 7);
+  doc.setFont('helvetica', 'normal'); t('Inquilino: ' + (c.u.inq || '—'), M + 32, y + 13);
+  t('Porcentual: ' + pct(c.u.pct), W - M - 3, y + 7, { align: 'right' }); t('Vencimiento: ' + fch(l.venc), W - M - 3, y + 13, { align: 'right' });
+  y += 25;
+  const fila = (a, b, bold) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); t(a, M, y); t(b, W - M, y, { align: 'right' }); y += 2; doc.setDrawColor(221); doc.line(M, y, W - M, y); y += 5; };
+  fila(`Expensas comunes del mes (${pct(c.u.pct)} s/ ${$$(c.T)})`, $$(c.com));
+  c.adic.forEach(a => fila(a.d, $$(a.m)));
+  if (c.aj.rec) fila('Recargo por mora', $$(c.aj.rec));
+  if (c.aj.saf) fila('Saldo a favor', '- ' + $$(c.aj.saf));
+  doc.setFillColor(255, 230, 0); doc.rect(M, y - 3, W - 2 * M, 11, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); t('TOTAL A PAGAR', M + 4, y + 4); doc.setFontSize(14); t($$(c.total), W - M - 4, y + 4.3, { align: 'right' });
+  y += 13; doc.setFontSize(8.5); doc.setFont('helvetica', 'normal');
+  if (c.pagado) { t(`Pagado: ${$$(c.pagado)} · Saldo: ${$$(c.saldo)}`, W - M, y, { align: 'right' }); y += 5; }
+  y += 5; doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); t('GASTOS EFECTUADOS EN EL MES', M, y); y += 1.5; doc.setDrawColor(85); doc.line(M, y, W - M, y); y += 5;
+  doc.setFontSize(9.5); l.gastos.filter(g => aplica(g, c.u)).forEach(g => fila(g.d, $$(g.m)));
+  fila('TOTAL GASTOS A LIQUIDAR', $$(c.T), true);
+  if (l.obs) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); const o = doc.splitTextToSize(l.obs, W - 2 * M); t(o, M, y); y += o.length * 4 + 2; }
+  y += 3; doc.setDrawColor(17); doc.setLineWidth(.6); doc.line(M, y, W - M, y); y += 5; doc.setFontSize(8.5);
+  doc.setFont('helvetica', 'bold'); const ley = doc.splitTextToSize(k.leyenda, W - 2 * M); t(ley, M, y); y += ley.length * 4 + 1;
+  doc.setFont('helvetica', 'normal'); t(`Administrador: ${k.admin} — Cel: ${k.tel}`, M, y); y += 4;
+  const bk = doc.splitTextToSize(`Datos para transferencia: ${k.banco} — Nº CUENTA ${k.cuenta} — CBU ${k.cbu} — ALIAS: ${k.alias}`, W - 2 * M - 6);
+  doc.setFillColor(241, 241, 238); doc.rect(M, y - 1, W - 2 * M, bk.length * 4 + 3, 'F'); t(bk, M + 3, y + 2.5);
+}
+function pdfRecibo(doc, r) {
+  const k = S.config, W = 210, M = 16; let y = 18; const { l, p, u, c } = r;
+  const t = (s, x, yy, o = {}) => doc.text(String(s), x, yy, o);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(15); t(k.nombre.toUpperCase(), M, y); t('RECIBO DE PAGO', W - M, y, { align: 'right' });
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); t(`Administración: ${k.admin} — Cel: ${k.tel}`, M, y + 5); t(`Nº ${String(p.n).padStart(6, '0')}   Fecha: ${fch(p.f)}`, W - M, y + 5, { align: 'right' });
+  y += 9; doc.setLineWidth(.6); doc.line(M, y, W - M, y); y += 8; doc.setFontSize(10);
+  const txt = doc.splitTextToSize(`Recibimos de ${u.inq || u.prop}${u.inq ? ` (propietario: ${u.prop})` : ''}, unidad ${cod(u)}, la suma de ${$$(p.m)} en concepto de expensas del período ${periodo(l)}, abonado por ${p.medio.toLowerCase()}${p.comp ? ` (comprobante ${p.comp})` : ''}.`, W - 2 * M);
+  t(txt, M, y); y += txt.length * 5 + 4; doc.setLineWidth(.2); doc.setDrawColor(221);
+  const fila = (a, b) => { t(a, M, y); t(b, W - M, y, { align: 'right' }); y += 2; doc.line(M, y, W - M, y); y += 5; };
+  fila('Expensas comunes', $$(c.com)); if (c.adic.length) fila('Conceptos adicionales', $$(sum(c.adic.map(a => a.m))));
+  if (c.aj.rec) fila('Recargo por mora', $$(c.aj.rec)); if (c.aj.saf) fila('Saldo a favor aplicado', '- ' + $$(c.aj.saf)); fila('Total del período', $$(c.total));
+  doc.setFillColor(255, 230, 0); doc.rect(M, y - 3, W - 2 * M, 11, 'F'); doc.setFont('helvetica', 'bold'); t('IMPORTE RECIBIDO', M + 4, y + 4); doc.setFontSize(14); t($$(p.m), W - M - 4, y + 4.3, { align: 'right' });
+  y += 16; doc.setFontSize(10); t(r.resta ? `Saldo pendiente del período: ${$$(r.resta)}` : 'Período cancelado en su totalidad.', W - M, y, { align: 'right' });
+  y += 26; doc.setFont('helvetica', 'normal'); doc.setDrawColor(85); doc.line(W - M - 60, y, W - M, y); doc.setFontSize(9); t(k.admin, W - M - 30, y + 5, { align: 'center' }); t('Administración', W - M - 30, y + 9, { align: 'center' });
+}
+const archivo = (...ps) => ps.filter(Boolean).join(' - ').replace(/°/g, '-').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() + '.pdf';
+const perArch = l => `${MESES[l.mes - 1]} ${l.anio}`;
+async function bajar(nombre, dibujar) {
+  if (!window.jspdf) return aviso('No se pudo cargar el generador de PDF. Revisá la conexión y recargá.');
+  const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }); dibujar(doc);
+  doc.save(nombre); aviso('PDF descargado.');
+}
+function aviso(m) { if ($('#dlg').open) $('#dmsg').textContent = m; else $('#estadoGuardado').textContent = m; }
+const slug = s => s.replace('°', '-');
+function pdfTodos() {
+  const l = L(), cs = activas().map(u => cuota(l, u));
+  if (!cs.length) return aviso('No hay unidades para liquidar.');
+  bajar(archivo('Expensas', perArch(l), 'Todas las unidades'), d => cs.forEach((c, i) => { if (i) d.addPage(); pdfComp(d, l, c); }));
+}
+
+/* ───── Nueva liquidación ───── */
+function dlgNueva() {
+  const u = [...S.liqs].sort((a, b) => b.anio - a.anio || b.mes - a.mes)[0];
+  const s = u ? (u.mes === 12 ? { mes: 1, anio: u.anio + 1 } : { mes: u.mes + 1, anio: u.anio }) : { mes: t0.getMonth() + 1, anio: t0.getFullYear() };
+  $('#dbody').innerHTML = `<form data-form="nueva" class="grid" style="padding:20px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:end">
+    <div><label class="f" for="nm">Mes</label><select id="nm" name="mes">${MESES.map((m, i) => `<option value="${i + 1}"${i + 1 === s.mes ? ' selected' : ''}>${m}</option>`).join('')}</select></div>
+    <div><label class="f" for="na">Año</label><input id="na" name="anio" type="number" value="${s.anio}"></div>
+    <label style="grid-column:1/-1;display:flex;gap:10px;align-items:center"><input type="checkbox" id="ndup" name="dup" style="width:22px;min-height:22px"${u ? ' checked' : ''}> Duplicar gastos y conceptos del mes anterior (avanza cupones y períodos, ej. cupón 2/3 → 3/3)</label>
+    <div style="grid-column:1/-1;display:flex;justify-content:flex-end"><button class="pri">Crear liquidación</button></div></form>`;
+  $('#dmsg').textContent = 'Nueva liquidación'; $('#dacts').innerHTML = ''; $('#dlg').showModal();
+}
+
+/* ───── Eventos ───── */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a, l = L(), id = b.dataset.id, uid = b.dataset.u;
+  const u = uid && S.unidades.find(x => x.id === uid);
+  if (a === 'ir') location.hash = b.dataset.v;
+  if (a === 'comp') { const c = cuota(l, u); abrirDlg(htmlComprobante(l, c), `Comprobante ${cod(u)} · ${periodo(l)}`, () => bajar(archivo('Expensas', perArch(l), 'UF ' + cod(u), u.inq || u.prop), d => pdfComp(d, l, c))); }
+  if (a === 'recibo') { const r = datosRecibo(id); abrirDlg(htmlRecibo(r), `Recibo Nº ${String(r.p.n).padStart(6, '0')}`, () => bajar(archivo('Recibo ' + String(r.p.n).padStart(6, '0'), perArch(r.l), 'UF ' + cod(r.u), r.u.inq || r.u.prop), d => pdfRecibo(d, r))); }
+  if (a === 'dlgPdf') dlgPdf?.();
+  if (a === 'pdfTodos') pdfTodos();
+  if (a === 'nueva') dlgNueva();
+  if (a === 'cerrar') { l.estado = 'CERRADA'; cambio(); }
+  if (a === 'reabrir') { l.estado = 'BORRADOR'; cambio(); }
+  if (a === 'delGasto') { l.gastos = l.gastos.filter(g => g.id !== id); cambio(); }
+  if (a === 'delConc') { l.conceptos = l.conceptos.filter(c => c.id !== id); cambio(); }
+  const cc = id && l.conceptos.find(c => c.id === id);
+  if (a === 'asig') { if (cc.asig[uid] != null) delete cc.asig[uid]; else cc.asig[uid] = cc.m; cambio(); }
+  if (a === 'asigPiso') { const uf = activas().filter(x => x.piso === +b.dataset.p), todas = uf.every(x => cc.asig[x.id] != null); uf.forEach(x => { if (todas) delete cc.asig[x.id]; else cc.asig[x.id] ??= cc.m; }); cambio(); }
+  if (a === 'asigTodas') { activas().forEach(x => cc.asig[x.id] ??= cc.m); cambio(); }
+  const gg = id && l.gastos.find(g => g.id === id), gx = v => { gg.ex = v.length ? v : undefined; cambio(); };
+  if (a === 'gAsig') { const ex = gg.ex || []; gx(ex.includes(uid) ? ex.filter(x => x !== uid) : ex.concat(uid)); }
+  if (a === 'gPiso') { const uf = activas().filter(x => x.piso === +b.dataset.p).map(x => x.id), ex = gg.ex || [], todas = uf.every(x => !ex.includes(x)); gx(todas ? [...new Set(ex.concat(uf))] : ex.filter(x => !uf.includes(x))); }
+  if (a === 'gTodas') gx([]);
+  if (a === 'asigNinguna') { cc.asig = {}; cambio(); }
+  if (a === 'abrir') { abierto = abierto === uid ? null : uid; render(); sugerirPago(); }
+  if (a === 'anular') { l.pagos = l.pagos.filter(p => p.id !== id); const c = cuota(l, S.unidades.find(x => x.id === abierto)); if (!c.pagos.length && l.aj[abierto]) l.aj[abierto].rec = 0; cambio(); sugerirPago(); }
+  if (a === 'editU') { abierto = uid; render(); }
+  if (a === 'cancelU') { abierto = null; render(); }
+  if (a === 'delU') { u.activa = false; cambio(); }
+});
+document.addEventListener('change', e => {
+  const el = e.target, f = el.dataset.f, k = el.dataset.k, l = L();
+  if (el.id === 'periodo') { liqId = el.value; abierto = null; render(); return; }
+  if (el.closest('form[data-form=pago]')) { sugerirPago(); return; }
+  if (el.id === 'nc-sel') { const inp = $('#nc-d'), nuevo = el.value === '__nuevo', g = el.value.startsWith('gasto:') && l.gastos.find(x => 'gasto:' + x.id === el.value); el.form.dataset.gasto = g ? g.id : ''; $('#nc-aviso').hidden = !g; inp.hidden = !nuevo; inp.value = nuevo ? '' : g ? g.d : el.value; if (nuevo) inp.focus(); else { const o = el.selectedOptions[0]; if (o?.dataset.m) { $('#nc-m').value = num(+o.dataset.m); $('#nc-mt').textContent = $$(+o.dataset.m); } else { $('#nc-m').value = ''; $('#nc-mt').textContent = '—'; } } return; }
+  if (!f) return;
+  if (f === 'gasto' || f === 'conc') {
+    const o = (f === 'gasto' ? l.gastos : l.conceptos).find(x => x.id === el.dataset.id);
+    if (k === 'm') { const v = parseMonto(el.value); if (isNaN(v)) { el.value = num(o.m); return aviso('Monto inválido'); }
+      if (f === 'conc') for (const x in o.asig) if (o.asig[x] === o.m) o.asig[x] = v;
+      o.m = v; } else o.d = el.value.trim();
+  }
+  if (f === 'asigm') { const c = l.conceptos.find(x => x.id === el.dataset.id), uid = el.dataset.u, v = parseMonto(el.value); if (isNaN(v)) { el.value = num(c.asig[uid]); return aviso('Monto inválido'); } c.asig[uid] = v; }
+  if (f === 'liq') l[k] = el.value;
+  if (f === 'cfg') {
+    if (k === 'recargo') { const v = parsePct(el.value); if (isNaN(v)) return aviso('Porcentaje inválido'); S.config.recargo = v; }
+    else if (k === 'dia') { const v = +el.value; if (!(v >= 1 && v <= 31)) return aviso('Día inválido'); S.config.dia = v; }
+    else S.config[k] = el.value;
+  }
+  cambio(f !== 'liq' || k === 'venc');
+});
+document.addEventListener('submit', e => {
+  const fm = e.target; e.preventDefault(); const t = fm.dataset.form, l = L(), d = Object.fromEntries(new FormData(fm));
+  if (t === 'gasto' || t === 'conc') {
+    const m = parseMonto(d.m); if (isNaN(m)) return aviso('Monto inválido');
+    if (t === 'conc') { d.d = (d.d || '').trim(); if (!d.d) return aviso('Elegí un concepto del desplegable o escribí uno nuevo'); if (l.conceptos.some(c => c.d === d.d)) return aviso('Ese concepto ya está en esta liquidación'); S.catalogo = (S.catalogo || []).filter(x => x.d !== d.d).concat({ d: d.d, m }); }
+    if (t === 'gasto') l.gastos.push({ id: nid('g'), d: d.d.trim(), m });
+    else { const ps = new FormData(fm).getAll('pisos').map(Number), asig = {}; activas().filter(u => ps.includes(u.piso)).forEach(u => asig[u.id] = m); l.conceptos.push({ id: nid('c'), d: d.d.trim(), m, asig }); }
+    cambio();
+  }
+  if (t === 'pago') {
+    const m = parseMonto(d.m); if (!(m > 0)) return aviso('Monto inválido');
+    const uid = fm.dataset.u; l.aj[uid] = l.aj[uid] || { rec: 0, saf: 0 }; l.aj[uid].rec = +fm.dataset.rec || 0;
+    l.pagos.push({ id: nid('p'), n: S.nPago++, u: uid, f: d.f, m, medio: d.medio, comp: d.comp.trim() });
+    cambio(); sugerirPago();
+  }
+  if (t === 'unidad') {
+    const p = parsePct(d.pct), piso = parseInt(d.piso); if (isNaN(p) || isNaN(piso)) return aviso('Revisá piso y porcentual');
+    const datos = { piso, depto: d.depto.trim(), prop: d.prop.trim(), inq: d.inq.trim(), telInq: (d.telInq || '').trim(), pct: p, activa: !!d.activa };
+    const dup = S.unidades.find(x => x.piso === piso && x.depto === datos.depto && x.id !== abierto); if (dup) return aviso('Ya existe la unidad ' + cod(dup));
+    if (abierto && S.unidades.find(x => x.id === abierto)) Object.assign(S.unidades.find(x => x.id === abierto), datos); else S.unidades.push({ id: nid('u'), ...datos });
+    abierto = null; cambio();
+  }
+  if (t === 'nueva') {
+    const mes = +d.mes, anio = +d.anio; if (S.liqs.some(x => x.mes === mes && x.anio === anio)) { $('#dmsg').textContent = 'Ya existe ese período'; return; }
+    const ant = [...S.liqs].filter(x => x.anio < anio || (x.anio === anio && x.mes < mes)).sort((a, b) => b.anio - a.anio || b.mes - a.mes)[0];
+    const n = { id: nid('l'), mes, anio, venc: vencDefault(mes, anio, S.config.dia), estado: 'BORRADOR', obs: '', gastos: [], conceptos: [], aj: {}, pagos: [] };
+    if (d.dup && ant) { const o = { mes: ant.mes, anio: ant.anio }, nn = { mes, anio };
+      n.gastos = ant.gastos.map(g => ({ id: nid('g'), d: avanzar(g.d, o, nn), m: g.m, ex: g.ex ? [...g.ex] : undefined }));
+      n.conceptos = ant.conceptos.map(c => ({ id: nid('c'), d: avanzar(c.d, o, nn), m: c.m, asig: { ...c.asig } }));
+      // Saldo a favor sugerido si pagó de más
+      S.unidades.forEach(u => { const c = cuota(ant, u); if (c.pagado > c.total) n.aj[u.id] = { rec: 0, saf: c.pagado - c.total }; }); }
+    S.liqs.push(n); liqId = n.id; $('#dlg').close(); location.hash = 'liquidacion'; cambio();
+  }
+});
+$('#dcerrar').addEventListener('click', () => $('#dlg').close());
+$('#guardar').addEventListener('click', guardar);
+addEventListener('hashchange', () => { abierto = null; render(); sugerirPago(); });
+
+async function start() {
+  try {
+    const r = await fetch('/api/estado', { cache: 'no-store' });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'error ' + r.status);
+    S = d.estado; REV = d.revision;
+  } catch (e) {
+    $('#app').innerHTML = `<div class="note warn">No se pudieron cargar los datos: ${esc(e.message)}. Recargá la página.</div>`;
+    $('#estadoGuardado').textContent = 'Sin conexión';
+    return;
+  }
+  liqId = [...S.liqs].sort((a, b) => b.anio - a.anio || b.mes - a.mes)[0]?.id;
+  pintarGuardado();
+  if (!S.liqs.length) { $('#app').innerHTML = '<div class="head"><div><h1>Bienvenido</h1><div class="sub">Todavía no hay liquidaciones.</div></div><div class="acts"><button class="pri" data-a="nueva">Crear la primera liquidación</button></div></div>'; return; }
+  render();
+}
+start();
+}
+</script>
+</body>
+</html>

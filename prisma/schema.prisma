@@ -24,6 +24,8 @@ model Configuracion {
   diaVencimiento     Int      @default(10)
   recargoMensualPct  Decimal  @default(10) @db.Decimal(5, 2)
   leyenda            String
+  /// Se incrementa en cada guardado de la interfaz (evita pisar cambios de otra persona)
+  revision           Int      @default(0)
   updatedAt          DateTime @updatedAt
 }
 

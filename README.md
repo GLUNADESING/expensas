@@ -74,7 +74,7 @@ El proyecto ya está preparado para Vercel. Al desplegar, aplica las migraciones
    ```
    El seed carga la configuración del edificio, la unidad 2°12 y la liquidación de Noviembre 2026.
    **No lo vuelvas a correr con datos reales:** borra y recrea esa liquidación. Si preferís empezar vacío,
-   salteá este paso y cargá todo desde **Configuración**, **Unidades** y **Liquidaciones**.
+   salteá este paso y cargá todo desde las pestañas **Ajustes**, **Unidades** y **Liquidación**.
 
 Cada push a `main` despliega una versión nueva. Las ramas generan versiones de prueba (*Preview*) que usan
 las mismas variables si las marcás también para *Preview*.
@@ -87,33 +87,34 @@ las mismas variables si las marcás también para *Preview*.
 | `npm run db:reset` | Borra la base, reaplica migraciones y vuelve a correr el seed |
 | `npx prisma studio` | Explorador visual de la base |
 
+## Cómo está armado
+
+- **Interfaz:** `public/index.html`, una sola página (la misma que se diseñó y probó en Claude): Panel con el edificio
+  dibujado por pisos, Liquidación, Conceptos, Cobranzas, Unidades y Ajustes. Calcula todo en el navegador y genera los
+  PDF (comprobantes, todos juntos y recibos) con jsPDF, servido desde `public/vendor/`.
+- **Guardado:** cada cambio se guarda solo en la base, 1,5 segundos después (arriba a la derecha dice "Guardando…" /
+  "Guardado"). Si dos personas editan a la vez, la segunda recibe "Otra persona guardó cambios: recargá la página"
+  en lugar de pisar los datos.
+- **API:** `GET /api/estado` arma el estado completo desde PostgreSQL y `PUT /api/estado` lo guarda
+  (`src/lib/estado.ts`): sincroniza unidades, liquidaciones, gastos y a quién se cobran, conceptos y sus unidades,
+  pagos, y recalcula las cuotas de cada unidad con las reglas de `src/lib/calculos.ts`.
+- **Acceso:** usuario y contraseña (`src/proxy.ts`) para toda la app y la API.
+
 ## Flujo mensual
-1. **Liquidaciones → Crear liquidación** del mes, con "Duplicar gastos del mes anterior" tildado.
-2. Ajustar montos y descripciones de los gastos; agregar o quitar conceptos adicionales y sus unidades.
-   - En cada gasto común, **"Lo pagan: … · elegir pisos o unidades"** define quién lo paga (por defecto, todas).
-     Cada unidad tildada paga ese gasto según su porcentual; la base de su prorrateo es la suma de los gastos que le
-     corresponden (se ve en el comprobante, ej. `1,81% s/ $ 991.950,00`). Lo que no pagan las unidades destildadas
-     no se reparte entre las demás.
-3. **Generar liquidación**: calcula el monto de cada departamento. Cada cambio posterior recalcula solo.
-4. **Cerrar liquidación** cuando esté lista, y emitir los comprobantes (**Imprimir todos** / **PDF todos**).
-5. **Cobranzas**: registrar cada pago. Si la fecha es posterior al vencimiento, se sugiere el recargo del 10% mensual.
-   Cada pago genera un **recibo** imprimible y en PDF.
+1. **Liquidación → Nueva liquidación** del mes, con "Duplicar gastos y conceptos del mes anterior" tildado
+   (avanza cupones y períodos, ej. cupón 2/3 → 3/3).
+2. Cargar o ajustar los **gastos comunes** y los **conceptos adicionales** (monto por unidad).
+3. En **Conceptos**, tildar los pisos o unidades que pagan cada gasto común y cada concepto adicional.
+   Cada unidad paga los gastos comunes que le corresponden según su porcentual (ej. `1,81% s/ $ 991.950,00`);
+   lo que no pagan las unidades destildadas no se reparte entre las demás.
+4. **PDF de todos los comprobantes** (o el de cada unidad tocando su departamento en el Panel).
+5. **Cobranzas → Cobrar**: registrar cada pago. Si la fecha es posterior al vencimiento, se sugiere el recargo
+   mensual. Cada pago tiene su **recibo**, a nombre del inquilino con el propietario entre paréntesis.
 
-## Rutas de PDF
-- `/api/pdf/cuota/{cuotaId}`: comprobante de una unidad
-- `/api/pdf/liquidacion/{liquidacionId}`: todos los comprobantes del mes en un solo PDF
-- `/api/pdf/recibo/{pagoId}`: recibo de pago
-
-Agregar `?descargar` para forzar la descarga en lugar de abrirlo en el navegador.
-
-Los archivos se descargan con nombres legibles, ej. `Expensas - Noviembre 2026 - UF 2-01 - LUNA GABRIELA.pdf`,
-`Expensas - Noviembre 2026 - Todas las unidades.pdf` y `Recibo 000001 - Noviembre 2026 - UF 2-01 - LUNA GABRIELA.pdf`
-(el nombre es el del inquilino, o el del propietario si la unidad no tiene inquilino). El recibo se emite a nombre del
-inquilino, con el propietario entre paréntesis.
+Los PDF se descargan con nombres legibles, ej. `Expensas - Noviembre 2026 - UF 2-01 - LUNA GABRIELA.pdf`,
+`Expensas - Noviembre 2026 - Todas las unidades.pdf` y `Recibo 000001 - Noviembre 2026 - UF 2-01 - LUNA GABRIELA.pdf`.
 
 ## Demo sin servidor (`demo/index.html`)
 
-Versión de una sola página del sistema (la que se fue armando y probando en Claude): Panel, Liquidación,
-Conceptos (asignación de gastos comunes y conceptos adicionales por piso o unidad), Cobranzas con mora,
-Unidades (con teléfono del inquilino) y Ajustes, con comprobantes y recibos. Se abre directo en el navegador;
-los cambios no se guardan fuera de Claude.
+La misma interfaz tal como funciona dentro de Claude, con datos de ejemplo. Se abre directo en el navegador;
+sus cambios no se guardan.
