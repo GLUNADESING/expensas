@@ -172,3 +172,14 @@ describe("nombres de PDF y recibo", () => {
     expect(nombreArchivo("Recibo 000001", null, "UF 1°02", "A/B")).toBe("Recibo 000001 - UF 1-02 - A B.pdf");
   });
 });
+
+import { compatLibpq } from "../src/lib/conexion";
+
+describe("conexión a la base", () => {
+  it("con sslmode=require (Supabase) usa la semántica de libpq: cifra sin verificar la CA", () => {
+    expect(compatLibpq("postgres://u:p@h:6543/postgres?sslmode=require&pgbouncer=true")).toBe(
+      "postgres://u:p@h:6543/postgres?sslmode=require&pgbouncer=true&uselibpqcompat=true",
+    );
+    expect(compatLibpq("postgresql://postgres:postgres@localhost:5432/expensas")).toBe("postgresql://postgres:postgres@localhost:5432/expensas");
+  });
+});

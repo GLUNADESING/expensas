@@ -50,8 +50,16 @@ El proyecto ya está preparado para Vercel. Al desplegar, aplica las migraciones
 
 1. **Importar el repositorio.** En https://vercel.com/new, elegí *Import Git Repository* → `GLUNADESING/expensas`.
    Dejá la configuración que detecta (Framework: Next.js) y **todavía no despliegues**, o dejá que falle el primero.
-2. **Crear la base de datos.** En el proyecto de Vercel: *Storage* → *Create Database* → **Neon (Postgres)** →
-   conectala al proyecto. Vercel agrega solas `DATABASE_URL` y `DATABASE_URL_UNPOOLED`.
+2. **Crear la base de datos en Supabase.** Hay dos formas; la primera conecta todo sola:
+   - **Desde Vercel (recomendado):** en el proyecto, *Storage* → *Create Database* → **Supabase** →
+     elegí la región **São Paulo (sa-east-1)** y conectala al proyecto. Vercel agrega solas
+     `POSTGRES_PRISMA_URL` (la usa la app) y `POSTGRES_URL_NON_POOLING` (la usan las migraciones).
+   - **Desde supabase.com:** *New project* (región São Paulo, guardá la contraseña de la base). En el botón
+     **Connect** copiá dos cadenas y cargalas en Vercel → *Settings* → *Environment Variables*:
+     - `DATABASE_URL`: **Transaction pooler** (puerto 6543), agregando al final `?pgbouncer=true`
+     - `DIRECT_URL`: **Session pooler** (puerto 5432)
+
+     (reemplazá `[YOUR-PASSWORD]` por la contraseña de la base en las dos).
 3. **Usuario y contraseña de acceso.** En *Settings* → *Environment Variables* agregá:
    - `ACCESO_USUARIO`: el usuario (ej. `admin`)
    - `ACCESO_CLAVE`: una contraseña larga
@@ -59,8 +67,8 @@ El proyecto ya está preparado para Vercel. Al desplegar, aplica las migraciones
    Sin estas dos variables el sistema publicado no se muestra (responde "Falta configurar…"), para que nunca quede
    abierto a cualquiera con el link.
 4. **Desplegar.** *Deployments* → *Redeploy* (o hacé un push a `main`). Las migraciones se aplican solas.
-5. **Datos iniciales (una sola vez, opcional).** Desde tu computadora, con la URL de la base de Neon
-   (*Storage* → tu base → `.env.local`, valor de `DATABASE_URL_UNPOOLED`):
+5. **Datos iniciales (una sola vez, opcional).** Desde tu computadora, con la cadena **Session pooler**
+   de Supabase (botón *Connect*):
    ```bash
    DATABASE_URL="postgresql://…" npm run db:seed
    ```

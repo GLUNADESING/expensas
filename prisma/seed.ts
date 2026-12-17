@@ -10,8 +10,9 @@ import {
   vencimientoPorDefecto,
 } from "../src/lib/calculos";
 import { pesos } from "../src/lib/formato";
+import { urlConexion } from "../src/lib/conexion";
 
-const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: urlConexion() }) });
 
 const GASTOS = [
   ["Honorarios Administración ENRIQUE KUKOC", "200000.00"],
