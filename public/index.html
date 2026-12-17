@@ -24,6 +24,7 @@ nav a:hover{background:var(--soft)}
 nav a[aria-current]{background:var(--ink);color:var(--bg)}
 .spacer{flex:1}
 .save{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.save>span,#salir{white-space:nowrap}#periodo{width:auto}
 main{padding-block:28px 64px}
 h1{font-weight:300;font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0}
 h2{font-weight:600;font-size:19px;margin:0 0 12px}
@@ -126,7 +127,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
     <a href="#panel">Panel</a><a href="#liquidacion">Liquidación</a><a href="#conceptos">Conceptos</a><a href="#cobranzas">Cobranzas</a><a href="#unidades">Unidades</a><a href="#ajustes">Ajustes</a>
   </nav>
   <div class="spacer"></div>
-  <div class="save"><select id="periodo" aria-label="Período"></select><span id="estadoGuardado">Cargando…</span><button class="pri" id="guardar" hidden>Guardar</button></div>
+  <div class="save"><select id="periodo" aria-label="Período"></select><span id="estadoGuardado">Cargando…</span><button class="pri" id="guardar" hidden>Guardar</button><button class="min" id="salir">Cerrar sesión</button></div>
 </div></header>
 <main class="band"><div class="wrap" id="app">Cargando…</div></main>
 <dialog id="dlg"><div class="dbar"><span class="msg" id="dmsg"></span><span id="dacts"></span><button id="dcerrar">Cerrar</button></div><div id="dbody"></div></dialog>
@@ -231,7 +232,7 @@ async function guardar() {
     if (dirty) { clearTimeout(tAuto); tAuto = setTimeout(guardar, 800); }
   } catch (e) {
     guardando = false;
-    pintarGuardado(e.code === 'conflict' ? 'Otra persona guardó cambios: recargá la página' : 'No se pudo guardar: ' + e.message);
+    pintarGuardado(e.code === 'conflict' ? 'Otra persona guardó cambios: recargá la página' : e.code === 'sesion' ? 'La sesión venció: entrá de nuevo en otra pestaña y tocá Guardar' : 'No se pudo guardar: ' + e.message);
   }
 }
 addEventListener('beforeunload', ev => { if (dirty) { ev.preventDefault(); ev.returnValue = ''; } });
@@ -627,11 +628,23 @@ document.addEventListener('submit', e => {
 });
 $('#dcerrar').addEventListener('click', () => $('#dlg').close());
 $('#guardar').addEventListener('click', guardar);
+$('#salir').addEventListener('click', async () => {
+  clearTimeout(tAuto);
+  while (guardando) await new Promise(r => setTimeout(r, 100));
+  if (dirty) {
+    await guardar();
+    if (dirty && !confirm('Hay cambios que no se pudieron guardar. ¿Cerrar la sesión igual y perderlos?')) return;
+  }
+  dirty = false;
+  try { await fetch('/api/salir', { method: 'POST' }); } catch {}
+  location.replace('/login?salio=1');
+});
 addEventListener('hashchange', () => { abierto = null; render(); sugerirPago(); });
 
 async function start() {
   try {
     const r = await fetch('/api/estado', { cache: 'no-store' });
+    if (r.status === 401) { location.replace('/login'); return; }
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || 'error ' + r.status);
     S = d.estado; REV = d.revision;

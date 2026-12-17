@@ -98,7 +98,9 @@ las mismas variables si las marcás también para *Preview*.
 - **API:** `GET /api/estado` arma el estado completo desde PostgreSQL y `PUT /api/estado` lo guarda
   (`src/lib/estado.ts`): sincroniza unidades, liquidaciones, gastos y a quién se cobran, conceptos y sus unidades,
   pagos, y recalcula las cuotas de cada unidad con las reglas de `src/lib/calculos.ts`.
-- **Acceso:** usuario y contraseña (`src/proxy.ts`) para toda la app y la API.
+- **Acceso:** pantalla de entrada (`/login`) con usuario y contraseña; deja una cookie de sesión firmada por 7 días
+  (`src/lib/sesion.ts`, `src/proxy.ts`). El botón **Cerrar sesión** guarda lo pendiente y sale. Cambiar
+  `ACCESO_CLAVE` cierra todas las sesiones abiertas.
 
 ## Flujo mensual
 1. **Liquidación → Nueva liquidación** del mes, con "Duplicar gastos y conceptos del mes anterior" tildado

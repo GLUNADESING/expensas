@@ -1,15 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { COOKIE, credenciales, sesionValida } from "@/lib/sesion";
 
 /**
- * Acceso con usuario y contraseña (HTTP Basic) para todo el sistema.
+ * Acceso con usuario y contraseña para todo el sistema (formulario en /login, cookie de sesión).
  * Se activa definiendo ACCESO_USUARIO y ACCESO_CLAVE (ej. en Vercel → Settings → Environment Variables).
  * En producción, si no están definidas, el sistema no se muestra: así nunca queda abierto por error.
  */
-export function proxy(req: NextRequest) {
-  const usuario = process.env.ACCESO_USUARIO;
-  const clave = process.env.ACCESO_CLAVE;
+const PUBLICAS = new Set(["/login", "/login.html", "/api/login", "/api/salir"]);
 
-  if (!usuario || !clave) {
+export async function proxy(req: NextRequest) {
+  const c = credenciales();
+  if (!c) {
     if (process.env.NODE_ENV === "production") {
       return new NextResponse("Falta configurar ACCESO_USUARIO y ACCESO_CLAVE en las variables de entorno.", {
         status: 503,
@@ -19,22 +20,14 @@ export function proxy(req: NextRequest) {
     return NextResponse.next(); // en desarrollo local, sin contraseña
   }
 
-  const auth = req.headers.get("authorization") ?? "";
-  if (auth.startsWith("Basic ")) {
-    const [u, ...resto] = atob(auth.slice(6)).split(":");
-    if (iguales(u, usuario) && iguales(resto.join(":"), clave)) return NextResponse.next();
-  }
-  return new NextResponse("Acceso restringido", {
-    status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="Expensas", charset="UTF-8"' },
-  });
-}
+  const { pathname } = req.nextUrl;
+  if (PUBLICAS.has(pathname)) return NextResponse.next();
+  if (await sesionValida(req.cookies.get(COOKIE)?.value, c.usuario, c.clave)) return NextResponse.next();
 
-/** Comparación en tiempo constante (no revela cuántos caracteres coinciden). */
-function iguales(a: string, b: string) {
-  let dif = a.length ^ b.length;
-  for (let i = 0; i < Math.max(a.length, b.length); i++) dif |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
-  return dif === 0;
+  if (pathname.startsWith("/api/")) {
+    return Response.json({ error: "La sesión se cerró. Volvé a entrar.", code: "sesion" }, { status: 401 });
+  }
+  return NextResponse.redirect(new URL("/login", req.url));
 }
 
 export const config = {
