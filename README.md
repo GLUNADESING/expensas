@@ -43,6 +43,34 @@ Arquitectura y modelo de datos: ver [ARQUITECTURA.md](./ARQUITECTURA.md).
 
 Producción: `npm run build` y luego `npm start`.
 
+## Desplegar en Vercel
+
+El proyecto ya está preparado para Vercel. Al desplegar, aplica las migraciones a la base y compila
+(script `vercel-build`).
+
+1. **Importar el repositorio.** En https://vercel.com/new, elegí *Import Git Repository* → `GLUNADESING/expensas`.
+   Dejá la configuración que detecta (Framework: Next.js) y **todavía no despliegues**, o dejá que falle el primero.
+2. **Crear la base de datos.** En el proyecto de Vercel: *Storage* → *Create Database* → **Neon (Postgres)** →
+   conectala al proyecto. Vercel agrega solas `DATABASE_URL` y `DATABASE_URL_UNPOOLED`.
+3. **Usuario y contraseña de acceso.** En *Settings* → *Environment Variables* agregá:
+   - `ACCESO_USUARIO`: el usuario (ej. `admin`)
+   - `ACCESO_CLAVE`: una contraseña larga
+
+   Sin estas dos variables el sistema publicado no se muestra (responde "Falta configurar…"), para que nunca quede
+   abierto a cualquiera con el link.
+4. **Desplegar.** *Deployments* → *Redeploy* (o hacé un push a `main`). Las migraciones se aplican solas.
+5. **Datos iniciales (una sola vez, opcional).** Desde tu computadora, con la URL de la base de Neon
+   (*Storage* → tu base → `.env.local`, valor de `DATABASE_URL_UNPOOLED`):
+   ```bash
+   DATABASE_URL="postgresql://…" npm run db:seed
+   ```
+   El seed carga la configuración del edificio, la unidad 2°12 y la liquidación de Noviembre 2026.
+   **No lo vuelvas a correr con datos reales:** borra y recrea esa liquidación. Si preferís empezar vacío,
+   salteá este paso y cargá todo desde **Configuración**, **Unidades** y **Liquidaciones**.
+
+Cada push a `main` despliega una versión nueva. Las ramas generan versiones de prueba (*Preview*) que usan
+las mismas variables si las marcás también para *Preview*.
+
 ## Comandos útiles
 | Comando | Qué hace |
 |---|---|
