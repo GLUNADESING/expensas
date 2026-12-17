@@ -427,7 +427,7 @@ function htmlComprobante(l, c) {
     ${c.pagado ? `<div style="text-align:right;font-size:13px;margin-top:4px">Pagado: ${$$(c.pagado)} · Saldo: ${$$(c.saldo)}</div>` : ''}
   </div>
   <h4>GASTOS EFECTUADOS EN EL MES</h4>
-  ${l.gastos.map(g => `<div class="ln dot"><span>${esc(g.d)}</span><span>${$$(g.m)}</span></div>`).join('')}
+  ${l.gastos.filter(g => aplica(g, c.u)).map(g => `<div class="ln dot"><span>${esc(g.d)}</span><span>${$$(g.m)}</span></div>`).join('')}
   <div class="ln" style="border:0;font-weight:700"><span>TOTAL GASTOS A LIQUIDAR</span><span>${$$(c.T)}</span></div>
   ${l.obs ? `<p style="border:1px solid #ddd;padding:6px;font-size:13px">${esc(l.obs)}</p>` : ''}
   <div class="foot"><p><b>${esc(k.leyenda)}</b></p><p>Administrador: <b>${esc(k.admin)}</b> — Cel: ${esc(k.tel)}</p>
@@ -484,7 +484,7 @@ function pdfComp(doc, l, c) {
   y += 13; doc.setFontSize(8.5); doc.setFont('helvetica', 'normal');
   if (c.pagado) { t(`Pagado: ${$$(c.pagado)} · Saldo: ${$$(c.saldo)}`, W - M, y, { align: 'right' }); y += 5; }
   y += 5; doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); t('GASTOS EFECTUADOS EN EL MES', M, y); y += 1.5; doc.setDrawColor(85); doc.line(M, y, W - M, y); y += 5;
-  doc.setFontSize(9.5); l.gastos.forEach(g => fila(g.d, $$(g.m)));
+  doc.setFontSize(9.5); l.gastos.filter(g => aplica(g, c.u)).forEach(g => fila(g.d, $$(g.m)));
   fila('TOTAL GASTOS A LIQUIDAR', $$(c.T), true);
   if (l.obs) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); const o = doc.splitTextToSize(l.obs, W - 2 * M); t(o, M, y); y += o.length * 4 + 2; }
   y += 3; doc.setDrawColor(17); doc.setLineWidth(.6); doc.line(M, y, W - M, y); y += 5; doc.setFontSize(8.5);
