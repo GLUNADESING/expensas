@@ -5,7 +5,7 @@ import { aCentavos, codigoUnidad, nombrePeriodo, sumar } from "@/lib/calculos";
 import { fecha, fechaInput, pesos, porcentaje } from "@/lib/formato";
 import { ordenarUnidades } from "@/lib/servicios";
 import {
-  actualizarConcepto, actualizarGasto, actualizarLiquidacion, agregarConcepto, agregarGasto, cerrarLiquidacion,
+  actualizarConcepto, actualizarGasto, asignarGasto, actualizarLiquidacion, agregarConcepto, agregarGasto, cerrarLiquidacion,
   eliminarConcepto, eliminarGasto, eliminarLiquidacion, generarLiquidacion, reabrirLiquidacion,
 } from "@/app/acciones";
 import { Aviso, Estado, LinkBoton, Titulo } from "@/components/ui";
@@ -21,7 +21,7 @@ export default async function DetalleLiquidacion({ params, searchParams }: { par
   const liq = await prisma.liquidacion.findUnique({
     where: { id },
     include: {
-      gastos: { orderBy: { orden: "asc" } },
+      gastos: { orderBy: { orden: "asc" }, include: { exclusiones: true } },
       conceptos: { orderBy: { orden: "asc" }, include: { asignaciones: { include: { unidad: true } } } },
       cuotas: { include: { unidad: true, pagos: true } },
     },
@@ -74,17 +74,22 @@ export default async function DetalleLiquidacion({ params, searchParams }: { par
       {/* ─── Gastos comunes ─── */}
       <section className="card mb-6">
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="font-semibold">Gastos comunes a liquidar <span className="text-xs font-normal text-slate-500">(prorrateados por porcentual)</span></h2>
+          <h2 className="font-semibold">Gastos comunes a liquidar <span className="text-xs font-normal text-slate-500">(cada unidad que lo paga, según su porcentual)</span></h2>
           <div className="text-sm">Total: <b className="tabular-nums">{pesos(totalGastos)}</b></div>
         </div>
         <table className="tabla">
           <thead><tr><th>Descripción</th><th className="num w-44">Monto</th>{editable && <th className="w-40"></th>}</tr></thead>
           <tbody>
-            {liq.gastos.map((g) => (
+            {liq.gastos.map((g, i) => {
+              const excluidas = new Set(g.exclusiones.map((e) => e.unidadId));
+              const pagan = unidades.filter((u) => !excluidas.has(u.id));
+              const quienes = pagan.length === unidades.length ? "Todas las unidades" : `${pagan.length} de ${unidades.length}: ${pagan.map((u) => u.codigo).join(", ")}`;
+              return (
               <tr key={g.id}>
                 {editable ? (
                   <td colSpan={3} className="!p-1">
-                    <div className="flex gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="w-6 text-right text-sm font-semibold text-slate-500 tabular-nums">{i + 1}</span>
                       <form action={actualizarGasto} className="flex flex-1 gap-2">
                         <input type="hidden" name="id" value={g.id} />
                         <input className="input flex-1" name="descripcion" defaultValue={g.descripcion} />
@@ -93,12 +98,24 @@ export default async function DetalleLiquidacion({ params, searchParams }: { par
                       </form>
                       <form action={eliminarGasto}><input type="hidden" name="id" value={g.id} /><button className="btn-peligro" title="Eliminar">✕</button></form>
                     </div>
+                    <details className="ml-8 mt-1 text-sm">
+                      <summary className="cursor-pointer text-slate-600">Lo pagan: <b>{quienes}</b> <span className="text-marca-600">· elegir pisos o unidades</span></summary>
+                      <form action={asignarGasto} className="mt-2 space-y-2 rounded-md border border-slate-200 p-2">
+                        <input type="hidden" name="id" value={g.id} />
+                        <SelectorUnidades unidades={unidades} seleccionadas={pagan.map((u) => u.id)} />
+                        <div className="flex items-center justify-between">
+                          <p className="text-xs text-slate-500">Cada unidad tildada paga este gasto según su porcentual.</p>
+                          <button className="btn-secundario">Guardar asignación</button>
+                        </div>
+                      </form>
+                    </details>
                   </td>
                 ) : (
-                  <><td>{g.descripcion}</td><td className="num">{pesos(aCentavos(g.monto))}</td></>
+                  <><td>{i + 1}. {g.descripcion}{excluidas.size > 0 && <div className="text-xs text-slate-500">Lo pagan: {quienes}</div>}</td><td className="num">{pesos(aCentavos(g.monto))}</td></>
                 )}
               </tr>
-            ))}
+              );
+            })}
             {liq.gastos.length === 0 && <tr><td colSpan={3} className="text-slate-500">Sin gastos cargados.</td></tr>}
           </tbody>
           <tfoot><tr><td className="pt-2 text-right font-semibold">TOTAL GASTOS A LIQUIDAR</td><td className="num pt-2 font-bold">{pesos(totalGastos)}</td>{editable && <td />}</tr></tfoot>

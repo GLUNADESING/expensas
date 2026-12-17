@@ -120,7 +120,7 @@ export function pdfRecibo(r: DatosRecibo) {
           </View>
         </View>
         <Text style={{ marginTop: 10, lineHeight: 1.5 }}>
-          Recibimos de <Text style={s.bold}>{r.propietario}</Text>{r.inquilino ? ` (inquilino: ${r.inquilino})` : ""}, unidad{" "}
+          Recibimos de <Text style={s.bold}>{r.inquilino || r.propietario}</Text>{r.inquilino ? ` (propietario: ${r.propietario})` : ""}, unidad{" "}
           <Text style={s.bold}>{r.codigo}</Text>, la suma de <Text style={s.bold}>{pesos(r.monto)}</Text> en concepto de expensas del período{" "}
           <Text style={s.bold}>{nombrePeriodo(r.mes, r.anio)}</Text>{r.medio ? `, abonado por ${r.medio.toLowerCase()}` : ""}
           {r.comprobante ? ` (comprobante ${r.comprobante})` : ""}.
@@ -151,7 +151,8 @@ export function respuestaPdf(buf: Buffer, nombre: string, descargar: boolean) {
   return new Response(new Uint8Array(buf), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `${descargar ? "attachment" : "inline"}; filename="${nombre}"`,
+      // filename= ASCII de respaldo y filename* en UTF-8 para nombres con acentos o Ñ
+      "Content-Disposition": `${descargar ? "attachment" : "inline"}; filename="${nombre.normalize("NFD").replace(/[^\x20-\x7e]/g, "").replace(/"/g, "")}"; filename*=UTF-8''${encodeURIComponent(nombre)}`,
     },
   });
 }

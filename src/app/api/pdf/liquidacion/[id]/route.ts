@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { datosComprobantes } from "@/lib/servicios";
 import { pdfComprobantes, respuestaPdf } from "@/lib/pdf";
+import { MESES, nombreArchivo } from "@/lib/calculos";
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -9,6 +10,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const { config, cuotas } = await datosComprobantes({ liquidacionId: id });
   if (cuotas.length === 0) return new Response("La liquidación no tiene cuotas generadas", { status: 400 });
   const buf = await pdfComprobantes(cuotas, config, liq.observaciones);
-  const nombre = `expensas-${liq.anio}-${String(liq.mes).padStart(2, "0")}-todas.pdf`;
+  const nombre = nombreArchivo("Expensas", `${MESES[liq.mes - 1]} ${liq.anio}`, "Todas las unidades");
   return respuestaPdf(buf, nombre, new URL(req.url).searchParams.has("descargar"));
 }

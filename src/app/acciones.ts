@@ -78,6 +78,7 @@ export async function guardarUnidad(f: FormData) {
       departamento: txt(f, "departamento"),
       propietario: txt(f, "propietario"),
       inquilino: opt(f, "inquilino"),
+      telefonoInquilino: opt(f, "telefonoInquilino"),
       porcentual: parsearPorcentual(txt(f, "porcentual")),
       email: opt(f, "email"),
       telefono: opt(f, "telefono"),
@@ -194,6 +195,24 @@ export async function eliminarGasto(f: FormData) {
   await ejecutar(`/liquidaciones/${g.liquidacionId}`, async () => {
     await asegurarBorrador(g.liquidacionId);
     await prisma.gastoComun.delete({ where: { id } });
+    await regenerarSiCorresponde(g.liquidacionId);
+  });
+}
+
+/** Define qué unidades pagan un gasto común (por piso o unidad). Las activas no tildadas quedan excluidas. */
+export async function asignarGasto(f: FormData) {
+  const id = txt(f, "id");
+  const g = await prisma.gastoComun.findUniqueOrThrow({ where: { id } });
+  await ejecutar(`/liquidaciones/${g.liquidacionId}`, async () => {
+    await asegurarBorrador(g.liquidacionId);
+    const pagan = new Set(f.getAll("unidades").map(String));
+    if (pagan.size === 0) throw new Error("Seleccioná al menos una unidad que pague el gasto");
+    const activas = await prisma.unidad.findMany({ where: { activa: true }, select: { id: true } });
+    const excluidas = activas.map((u) => u.id).filter((uid) => !pagan.has(uid));
+    await prisma.$transaction([
+      prisma.gastoComunExclusion.deleteMany({ where: { gastoId: id } }),
+      prisma.gastoComunExclusion.createMany({ data: excluidas.map((unidadId) => ({ gastoId: id, unidadId })) }),
+    ]);
     await regenerarSiCorresponde(g.liquidacionId);
   });
 }

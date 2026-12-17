@@ -26,16 +26,16 @@ export default async function Unidades({ searchParams }: { searchParams: Promise
       </section>
       <section className="card overflow-x-auto p-0">
         <table className="tabla">
-          <thead><tr><th>Unidad</th><th>Propietario/s</th><th>Inquilino</th><th className="num">Porcentual</th><th>Contacto</th><th>Estado</th><th></th></tr></thead>
+          <thead><tr><th>Unidad</th><th>Propietario/s</th><th>Inquilino</th><th className="num">Porcentual</th><th>Contacto propietario</th><th>Estado</th><th></th></tr></thead>
           <tbody>
             {unidades.length === 0 && <tr><td colSpan={7} className="text-slate-500">Sin unidades cargadas.</td></tr>}
             {unidades.map((u) => (
               <tr key={u.id} className={u.activa ? "" : "text-slate-400"}>
                 <td className="font-semibold">{codigoUnidad(u.piso, u.departamento)}</td>
                 <td>{u.propietario}</td>
-                <td>{u.inquilino ?? "—"}</td>
+                <td>{u.inquilino ?? "—"}{u.telefonoInquilino && <div className="text-xs text-slate-500">Tel.: <a className="hover:underline" href={`tel:${u.telefonoInquilino.replace(/[^\d+]/g, "")}`}>{u.telefonoInquilino}</a></div>}</td>
                 <td className="num">{porcentaje(u.porcentual)}</td>
-                <td className="text-xs">{[u.email, u.telefono].filter(Boolean).join(" · ") || "—"}</td>
+                <td className="text-xs">{[u.email, u.telefono && `Tel. prop.: ${u.telefono}`].filter(Boolean).join(" · ") || "—"}</td>
                 <td>{u.activa ? "Activa" : "Inactiva"}</td>
                 <td className="text-right"><Link className="text-marca-600 hover:underline" href={`/unidades/${u.id}`}>Editar</Link></td>
               </tr>

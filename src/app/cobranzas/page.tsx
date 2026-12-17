@@ -53,9 +53,9 @@ export default async function Cobranzas({ searchParams }: { searchParams: Promis
               return [
                 <tr key={c.id} className={abierto ? "bg-marca-50" : ""}>
                   <td className="font-semibold">{c.codigo}</td>
-                  <td>{c.unidad.propietario}{c.unidad.inquilino && <div className="text-xs text-slate-500">Inq.: {c.unidad.inquilino}</div>}</td>
+                  <td>{c.unidad.propietario}{c.unidad.inquilino && <div className="text-xs text-slate-500">Inq.: {c.unidad.inquilino}{c.unidad.telefonoInquilino && <> · Tel. {c.unidad.telefonoInquilino}</>}</div>}</td>
                   <td className="num">{pesos(c.totalC)}</td>
-                  <td className="num">{pesos(c.pagado)}</td>
+                  <td className={`num ${c.pagado > 0 ? "font-semibold text-emerald-700" : ""}`}>{pesos(c.pagado)}</td>
                   <td className="num font-semibold">{pesos(c.saldo)}</td>
                   <td className="num text-red-700">{c.vencida && c.recargoSugerido > c.recargoActual ? `+ ${pesos(c.recargoSugerido - c.recargoActual)} (${c.mesesMora} m)` : "—"}</td>
                   <td><Estado estado={c.vencida ? "VENCIDO" : c.estado} /></td>

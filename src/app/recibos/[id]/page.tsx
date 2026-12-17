@@ -32,7 +32,7 @@ export default async function Recibo({ params }: { params: Promise<{ id: string 
           </div>
         </header>
         <p className="mt-4 leading-relaxed">
-          Recibimos de <b>{r.propietario}</b>{r.inquilino && <> (inquilino: {r.inquilino})</>}, unidad <b>{r.codigo}</b>, la suma de{" "}
+          Recibimos de <b>{r.inquilino || r.propietario}</b>{r.inquilino && <> (propietario: {r.propietario})</>}, unidad <b>{r.codigo}</b>, la suma de{" "}
           <b>{pesos(r.monto)}</b> en concepto de expensas del período <b>{nombrePeriodo(r.mes, r.anio)}</b>
           {r.medio && <>, abonado por {r.medio.toLowerCase()}</>}{r.comprobante && <> (comprobante {r.comprobante})</>}.
         </p>

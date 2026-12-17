@@ -25,6 +25,7 @@ export async function datosRecibo(pagoId: string) {
     codigo: codigoUnidad(c.unidad.piso, c.unidad.departamento),
     propietario: c.unidad.propietario,
     inquilino: c.unidad.inquilino,
+    telefonoInquilino: c.unidad.telefonoInquilino,
     mes: c.liquidacion.mes,
     anio: c.liquidacion.anio,
     expensasComunes: aCentavos(c.expensasComunes),

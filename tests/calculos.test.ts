@@ -143,3 +143,32 @@ describe("parseo de montos ingresados", () => {
     expect(parsearPorcentual("1,81%")).toBe("1.8100");
   });
 });
+
+import { gastosDeUnidad, nombreArchivo } from "../src/lib/calculos";
+
+describe("gastos comunes por piso o unidad", () => {
+  const gastos = [
+    { d: "Honorarios", monto: 20000000, excluidas: [] as string[] },
+    { d: "Ascensor", monto: 99195000, excluidas: ["pb1", "pb2"] },
+  ];
+  it("una unidad sin exclusiones paga todos los gastos", () => {
+    const r = gastosDeUnidad(gastos, "u212");
+    expect(r.base).toBe(119195000);
+    expect(prorratear(r.base, 18100)).toBe(2157430); // 1.191.950,00 × 1,81% = 21.574,30
+  });
+  it("una unidad excluida no paga ese gasto: la base se reduce", () => {
+    const r = gastosDeUnidad(gastos, "pb1");
+    expect(r.gastos.map((g) => g.d)).toEqual(["Honorarios"]);
+    expect(r.base).toBe(20000000);
+    expect(prorratear(r.base, 18100)).toBe(362000);
+  });
+});
+
+describe("nombres de PDF y recibo", () => {
+  it("arma un nombre de archivo legible y seguro", () => {
+    expect(nombreArchivo("Expensas", "Noviembre 2026", "UF 2°01", "LUNA GABRIELA")).toBe(
+      "Expensas - Noviembre 2026 - UF 2-01 - LUNA GABRIELA.pdf",
+    );
+    expect(nombreArchivo("Recibo 000001", null, "UF 1°02", "A/B")).toBe("Recibo 000001 - UF 1-02 - A B.pdf");
+  });
+});

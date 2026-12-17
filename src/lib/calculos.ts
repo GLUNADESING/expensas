@@ -162,3 +162,32 @@ export function avanzarDescripcion(
 export function codigoUnidad(piso: number, departamento: string): string {
   return `${piso}°${departamento}`;
 }
+
+/**
+ * Gastos comunes que paga una unidad: por defecto todos; se omiten los gastos que la excluyen
+ * (ej. un gasto asignado solo a ciertos pisos). La unidad paga la suma de esos gastos por su porcentual.
+ */
+export function gastosDeUnidad<G extends { monto: Centavos; excluidas: readonly string[] }>(
+  gastos: readonly G[],
+  unidadId: string,
+): { gastos: G[]; base: Centavos } {
+  const propios = gastos.filter((g) => !g.excluidas.includes(unidadId));
+  return { gastos: propios, base: sumar(propios.map((g) => g.monto)) };
+}
+
+/**
+ * Nombre de archivo legible para un PDF, ej.
+ * nombreArchivo("Expensas", "Noviembre 2026", "UF 2°01", "LUNA GABRIELA") -> "Expensas - Noviembre 2026 - UF 2-01 - LUNA GABRIELA.pdf"
+ */
+export function nombreArchivo(...partes: (string | null | undefined)[]): string {
+  return (
+    partes
+      .filter(Boolean)
+      .join(" - ")
+      .replace(/°/g, "-")
+      .replace(/[\\/:*?"<>|]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim() + ".pdf"
+  );
+}
+

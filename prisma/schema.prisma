@@ -33,6 +33,7 @@ model Unidad {
   departamento     String
   propietario      String
   inquilino        String?
+  telefonoInquilino String?
   porcentual       Decimal  @db.Decimal(7, 4)
   email            String?
   telefono         String?
@@ -42,6 +43,7 @@ model Unidad {
 
   cuotas           Cuota[]
   asignaciones     ConceptoAdicionalUnidad[]
+  gastosExcluidos  GastoComunExclusion[]
 
   @@unique([piso, departamento])
 }
@@ -78,8 +80,20 @@ model GastoComun {
   descripcion   String
   monto         Decimal     @db.Decimal(14, 2)
   orden         Int         @default(0)
+  /// Unidades que NO pagan este gasto (por defecto lo pagan todas, cada una según su porcentual)
+  exclusiones   GastoComunExclusion[]
 
   @@index([liquidacionId])
+}
+
+/// Unidad excluida de un gasto común (ej. un gasto que solo pagan los pisos altos)
+model GastoComunExclusion {
+  gastoId  String
+  gasto    GastoComun @relation(fields: [gastoId], references: [id], onDelete: Cascade)
+  unidadId String
+  unidad   Unidad     @relation(fields: [unidadId], references: [id], onDelete: Cascade)
+
+  @@id([gastoId, unidadId])
 }
 
 /// Concepto particular, fuera del porcentual (ej. Mantenimiento ascensores)
@@ -121,6 +135,8 @@ model Cuota {
   unidadId            String
   unidad              Unidad      @relation(fields: [unidadId], references: [id], onDelete: Restrict)
   porcentual          Decimal     @db.Decimal(7, 4)
+  /// Suma de los gastos comunes que paga esta unidad (base del prorrateo)
+  baseGastos          Decimal     @default(0) @db.Decimal(14, 2)
   expensasComunes     Decimal     @db.Decimal(14, 2)
   adicionales         Decimal     @db.Decimal(14, 2)
   recargo             Decimal     @default(0) @db.Decimal(14, 2)

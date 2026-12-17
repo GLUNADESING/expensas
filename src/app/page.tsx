@@ -73,13 +73,15 @@ export default async function Dashboard() {
         <section className="card">
           <h2 className="mb-3 font-semibold">Estado por unidad</h2>
           <table className="tabla">
-            <thead><tr><th>Unidad</th><th className="num">Total</th><th className="num">Pagado</th><th>Estado</th></tr></thead>
+            <thead><tr><th>Unidad</th><th>Propietario</th><th>Inquilino</th><th className="num">Total</th><th className="num">Pagado</th><th>Estado</th></tr></thead>
             <tbody>
               {r.cuotas.map((c) => (
                 <tr key={c.id}>
                   <td className="font-medium">{c.codigo}</td>
+                  <td>{c.unidad.propietario}</td>
+                  <td>{c.unidad.inquilino ?? "—"}{c.unidad.telefonoInquilino && <div className="text-xs text-slate-500">Tel. {c.unidad.telefonoInquilino}</div>}</td>
                   <td className="num">{pesos(c.totalC)}</td>
-                  <td className="num">{pesos(c.pagado)}</td>
+                  <td className={`num ${c.pagado > 0 ? "font-semibold text-emerald-700" : ""}`}>{pesos(c.pagado)}</td>
                   <td><Estado estado={c.vencida ? "VENCIDO" : c.estado} /></td>
                 </tr>
               ))}

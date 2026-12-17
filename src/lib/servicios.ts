@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "./db";
 import {
   aCentavos, avanzarDescripcion, centavosADecimal, estadoCuota, porcentualAEscalado,
-  prorratear, sumar, totalAPagar, vencimientoPorDefecto, codigoUnidad,
+  prorratear, sumar, totalAPagar, vencimientoPorDefecto, codigoUnidad, gastosDeUnidad,
 } from "./calculos";
 import type { Prisma } from "@/generated/prisma/client";
 
@@ -66,16 +66,17 @@ export async function generarCuotas(liquidacionId: string) {
   return prisma.$transaction(async (tx) => {
     const liq = await tx.liquidacion.findUniqueOrThrow({
       where: { id: liquidacionId },
-      include: { gastos: true, conceptos: { include: { asignaciones: true } }, cuotas: true },
+      include: { gastos: { include: { exclusiones: true } }, conceptos: { include: { asignaciones: true } }, cuotas: true },
     });
     if (liq.estado === "CERRADA") throw new Error("La liquidación está cerrada. Reabrila para recalcular.");
 
     const unidades = await tx.unidad.findMany({ where: { activa: true } });
-    const totalGastos = sumar(liq.gastos.map((g) => aCentavos(g.monto)));
+    const gastos = liq.gastos.map((g) => ({ monto: aCentavos(g.monto), excluidas: g.exclusiones.map((e) => e.unidadId) }));
     const anterior = await liquidacionAnterior(tx, liq.mes, liq.anio);
 
     for (const u of unidades) {
-      const comunes = prorratear(totalGastos, porcentualAEscalado(u.porcentual));
+      const { base } = gastosDeUnidad(gastos, u.id);
+      const comunes = prorratear(base, porcentualAEscalado(u.porcentual));
       const detalle = liq.conceptos
         .flatMap((c) =>
           c.asignaciones
@@ -100,6 +101,7 @@ export async function generarCuotas(liquidacionId: string) {
 
       const data = {
         porcentual: u.porcentual,
+        baseGastos: centavosADecimal(base),
         expensasComunes: centavosADecimal(comunes),
         adicionales: centavosADecimal(adicionales),
         saldoAFavor: centavosADecimal(saldoAFavor),
@@ -144,13 +146,16 @@ export async function crearLiquidacion(mes: number, anio: number, duplicarAnteri
       if (ant) {
         const full = await tx.liquidacion.findUniqueOrThrow({
           where: { id: ant.id },
-          include: { gastos: true, conceptos: { include: { asignaciones: true } } },
+          include: { gastos: { include: { exclusiones: true } }, conceptos: { include: { asignaciones: true } } },
         });
         const o = { mes: full.mes, anio: full.anio };
         const d = { mes, anio };
         for (const g of full.gastos) {
           await tx.gastoComun.create({
-            data: { liquidacionId: liq.id, descripcion: avanzarDescripcion(g.descripcion, o, d), monto: g.monto, orden: g.orden },
+            data: {
+              liquidacionId: liq.id, descripcion: avanzarDescripcion(g.descripcion, o, d), monto: g.monto, orden: g.orden,
+              exclusiones: { create: g.exclusiones.map((e) => ({ unidadId: e.unidadId })) },
+            },
           });
         }
         for (const c of full.conceptos) {
@@ -179,18 +184,24 @@ export async function datosComprobantes(where: Prisma.CuotaWhereInput) {
       include: {
         unidad: true,
         pagos: { orderBy: { fecha: "asc" } },
-        liquidacion: { include: { gastos: { orderBy: { orden: "asc" } } } },
+        liquidacion: { include: { gastos: { orderBy: { orden: "asc" }, include: { exclusiones: true } } } },
       },
     }),
   ]);
   return {
     config,
     cuotas: ordenarUnidades(cuotas.map((c) => ({ ...c, piso: c.unidad.piso, departamento: c.unidad.departamento }))).map(
-      (c) => ({
+      (c) => {
+        const propios = gastosDeUnidad(
+          c.liquidacion.gastos.map((g) => ({ descripcion: g.descripcion, monto: aCentavos(g.monto), excluidas: g.exclusiones.map((e) => e.unidadId) })),
+          c.unidadId,
+        ).gastos;
+        return {
         id: c.id,
         codigo: codigoUnidad(c.unidad.piso, c.unidad.departamento),
         propietario: c.unidad.propietario,
         inquilino: c.unidad.inquilino,
+        telefonoInquilino: c.unidad.telefonoInquilino,
         porcentual: c.porcentual.toString(),
         mes: c.liquidacion.mes,
         anio: c.liquidacion.anio,
@@ -205,9 +216,11 @@ export async function datosComprobantes(where: Prisma.CuotaWhereInput) {
         total: aCentavos(c.total),
         estado: c.estado,
         pagado: sumar(c.pagos.map((p) => aCentavos(p.monto))),
-        gastos: c.liquidacion.gastos.map((g) => ({ descripcion: g.descripcion, monto: aCentavos(g.monto) })),
-        totalGastos: sumar(c.liquidacion.gastos.map((g) => aCentavos(g.monto))),
-      }),
+        // Solo los gastos que paga esta unidad; la base es la guardada al liquidar
+        gastos: propios.map((g) => ({ descripcion: g.descripcion, monto: g.monto })),
+        totalGastos: aCentavos(c.baseGastos),
+      };
+      },
     ),
   };
 }
