@@ -1,0 +1,151 @@
+// Sistema de liquidación de expensas – Edificio SELIN ISSA
+// Montos: Decimal(14,2) en pesos. Porcentuales: Decimal(7,4) (ej. 1.8100 = 1,81%).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Configuración global (una sola fila, id = 1)
+model Configuracion {
+  id                 Int      @id @default(1)
+  nombreEdificio     String
+  direccion          String?
+  administrador      String
+  telefonoAdmin      String
+  banco              String
+  numeroCuenta       String
+  cbu                String
+  alias              String
+  diaVencimiento     Int      @default(10)
+  recargoMensualPct  Decimal  @default(10) @db.Decimal(5, 2)
+  leyenda            String
+  updatedAt          DateTime @updatedAt
+}
+
+model Unidad {
+  id               String   @id @default(cuid())
+  piso             Int
+  departamento     String
+  propietario      String
+  inquilino        String?
+  porcentual       Decimal  @db.Decimal(7, 4)
+  email            String?
+  telefono         String?
+  activa           Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  cuotas           Cuota[]
+  asignaciones     ConceptoAdicionalUnidad[]
+
+  @@unique([piso, departamento])
+}
+
+enum EstadoLiquidacion {
+  BORRADOR
+  CERRADA
+}
+
+model Liquidacion {
+  id               String            @id @default(cuid())
+  mes              Int               // 1..12
+  anio             Int
+  fechaVencimiento DateTime          @db.Date
+  estado           EstadoLiquidacion @default(BORRADOR)
+  observaciones    String?
+  generadaAt       DateTime?
+  cerradaAt        DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  gastos           GastoComun[]
+  conceptos        ConceptoAdicional[]
+  cuotas           Cuota[]
+
+  @@unique([anio, mes])
+}
+
+/// Gasto común prorrateable por porcentual
+model GastoComun {
+  id            String      @id @default(cuid())
+  liquidacionId String
+  liquidacion   Liquidacion @relation(fields: [liquidacionId], references: [id], onDelete: Cascade)
+  descripcion   String
+  monto         Decimal     @db.Decimal(14, 2)
+  orden         Int         @default(0)
+
+  @@index([liquidacionId])
+}
+
+/// Concepto particular, fuera del porcentual (ej. Mantenimiento ascensores)
+model ConceptoAdicional {
+  id            String      @id @default(cuid())
+  liquidacionId String
+  liquidacion   Liquidacion @relation(fields: [liquidacionId], references: [id], onDelete: Cascade)
+  descripcion   String
+  montoDefault  Decimal     @db.Decimal(14, 2)
+  orden         Int         @default(0)
+
+  asignaciones  ConceptoAdicionalUnidad[]
+
+  @@index([liquidacionId])
+}
+
+model ConceptoAdicionalUnidad {
+  id         String            @id @default(cuid())
+  conceptoId String
+  concepto   ConceptoAdicional @relation(fields: [conceptoId], references: [id], onDelete: Cascade)
+  unidadId   String
+  unidad     Unidad            @relation(fields: [unidadId], references: [id], onDelete: Cascade)
+  monto      Decimal           @db.Decimal(14, 2)
+
+  @@unique([conceptoId, unidadId])
+}
+
+enum EstadoCuota {
+  PENDIENTE
+  PARCIAL
+  PAGADO
+}
+
+/// Resultado de la liquidación para una unidad (snapshot al generar)
+model Cuota {
+  id                  String      @id @default(cuid())
+  liquidacionId       String
+  liquidacion         Liquidacion @relation(fields: [liquidacionId], references: [id], onDelete: Cascade)
+  unidadId            String
+  unidad              Unidad      @relation(fields: [unidadId], references: [id], onDelete: Restrict)
+  porcentual          Decimal     @db.Decimal(7, 4)
+  expensasComunes     Decimal     @db.Decimal(14, 2)
+  adicionales         Decimal     @db.Decimal(14, 2)
+  recargo             Decimal     @default(0) @db.Decimal(14, 2)
+  saldoAFavor         Decimal     @default(0) @db.Decimal(14, 2)
+  total               Decimal     @db.Decimal(14, 2)
+  estado              EstadoCuota @default(PENDIENTE)
+  /// Detalle de adicionales congelado: [{descripcion, monto}]
+  detalleAdicionales  Json        @default("[]")
+
+  pagos               Pago[]
+
+  @@unique([liquidacionId, unidadId])
+}
+
+model Pago {
+  id           String   @id @default(cuid())
+  numero       Int      @default(autoincrement()) @unique
+  cuotaId      String
+  cuota        Cuota    @relation(fields: [cuotaId], references: [id], onDelete: Cascade)
+  fecha        DateTime @db.Date
+  monto        Decimal  @db.Decimal(14, 2)
+  medio        String?  // Transferencia, Efectivo, etc.
+  comprobante  String?
+  observaciones String?
+  createdAt    DateTime @default(now())
+
+  @@index([cuotaId])
+}
