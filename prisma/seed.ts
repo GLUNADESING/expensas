@@ -38,18 +38,24 @@ async function main() {
     leyenda:
       "Las expensas deben pagarse hasta el día 10 de cada mes; vencido sufren un RECARGO DEL 10% MENSUAL.",
   };
-  await prisma.configuracion.upsert({ where: { id: 1 }, update: config, create: { id: 1, ...config } });
+  // Edificio 1 (si se crea con id fijo, se corre la secuencia para que los próximos no choquen)
+  await prisma.edificio.upsert({ where: { id: 1 }, update: config, create: { id: 1, ...config } });
+  await prisma.$executeRawUnsafe(
+    `SELECT setval(pg_get_serial_sequence('"Configuracion"', 'id'), GREATEST((SELECT MAX("id") FROM "Configuracion"), 1))`,
+  );
+  const edificioId = 1;
 
   const unidad = await prisma.unidad.upsert({
-    where: { piso_departamento: { piso: 2, departamento: "12" } },
+    where: { edificioId_piso_departamento: { edificioId, piso: 2, departamento: "12" } },
     update: {},
-    create: { piso: 2, departamento: "12", propietario: "GUILLERMO BALMACEDA - GABRIELA", porcentual: "1.8100" },
+    create: { edificioId, piso: 2, departamento: "12", propietario: "GUILLERMO BALMACEDA - GABRIELA", porcentual: "1.8100" },
   });
 
   // Recrear la liquidación de Noviembre/2026 desde cero
-  await prisma.liquidacion.deleteMany({ where: { mes: 11, anio: 2026 } });
+  await prisma.liquidacion.deleteMany({ where: { edificioId, mes: 11, anio: 2026 } });
   const liq = await prisma.liquidacion.create({
     data: {
+      edificioId,
       mes: 11,
       anio: 2026,
       fechaVencimiento: vencimientoPorDefecto(11, 2026, config.diaVencimiento),

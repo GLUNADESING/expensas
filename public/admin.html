@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administración · Expensas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ececea);--mute:light-dark(#5c5c58,#a3a39e);--plane:light-dark(#d8d8d4,#2c2c2a);--soft:light-dark(#efefec,#232322);--line:light-dark(#c4c4bf,#3d3d3a);--yel:#ffe600;--red:light-dark(#c8321f,#ff7a66);--ok:light-dark(#1a7f37,#238636);--okt:light-dark(#1a7f37,#4ac26b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-block:14px}
+.brand{font-weight:600;font-size:17px}
+.brand small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;gap:2px}
+nav a{color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:4px;font-weight:500;font-size:15px}
+nav a:hover{background:var(--soft)}
+nav a[aria-current]{background:var(--ink);color:var(--bg)}
+.spacer{flex:1}
+.save{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.save>span,#salir,#aEdificios{white-space:nowrap}a.btn{display:inline-flex;align-items:center;text-decoration:none}a.btn.min{min-height:36px;padding:0 10px;font-size:14px;border-color:var(--line)}#periodo{width:auto}
+main{padding-block:28px 64px}
+h1{font-weight:300;font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0}
+h2{font-weight:600;font-size:19px;margin:0 0 12px}
+.sub{color:var(--mute);margin-top:6px}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:28px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+button,.btn{font:inherit;font-size:15px;font-weight:500;min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg)}
+button.min{min-height:36px;padding:0 10px;font-size:14px;border-color:var(--line)}
+button.del{border-color:var(--line);color:var(--red)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:9px 10px;min-height:44px;width:100%}
+input.n{text-align:right;font-variant-numeric:tabular-nums}
+label.f{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.grid{display:grid;gap:12px}
+.panel{background:var(--soft);border-radius:6px;padding:20px}
+section{margin-top:36px}
+table{border-collapse:collapse;width:100%}
+th{font-size:13px;font-weight:500;color:var(--mute);text-align:left;padding:8px 10px;border-bottom:1px solid var(--ink)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.b{font-weight:600}
+.tag{display:inline-block;font-size:13px;font-weight:500;padding:2px 9px;border-radius:20px;background:var(--plane);white-space:nowrap}
+.tag.PAGADO{background:var(--ok);color:#fff}
+.tag.VENCIDO{background:var(--red);color:#fff}
+.tag.PARCIAL{background:transparent;border:1px solid var(--ink)}
+.note{padding:12px 16px;border-radius:4px;background:var(--soft);border-left:4px solid var(--ink);margin-bottom:20px;font-size:15px}
+.note.warn{border-left-color:var(--red)}
+.scroll{overflow-x:auto}
+/* panel */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.fig{background:var(--bg);padding:18px}
+.fig span{display:block;font-size:13px;color:var(--mute)}
+.fig b{display:block;font-weight:300;font-size:clamp(22px,2.6vw,30px);font-variant-numeric:tabular-nums;line-height:1.15;margin-top:4px}
+.fig.alert b{color:var(--red)}
+.fig small{color:var(--mute);font-size:13px}
+.prog{height:10px;background:var(--plane);border-radius:5px;overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;background:var(--ok)}
+.pg{color:var(--okt);font-weight:600}
+.bld{background:var(--plane);border-radius:6px;padding:22px 22px 0;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.roof{height:14px;background:var(--ink);margin:0 -8px;border-radius:2px 2px 0 0}
+.floor{display:grid;grid-template-columns:44px minmax(0,1fr);border-left:3px solid var(--ink);border-right:3px solid var(--ink);background:var(--bg)}
+.floor + .floor{border-top:1px solid var(--line)}
+.fl{font-size:13px;color:var(--mute);padding:10px 6px;border-right:1px solid var(--line);display:flex;align-items:center}
+.wins{display:flex;flex-wrap:wrap;gap:8px;padding:10px}
+.win{border:1px solid var(--ink);border-radius:3px;padding:6px 10px;min-width:104px;background:var(--bg);cursor:pointer;text-align:left;min-height:auto;font-size:14px}
+.win b{display:block;font-size:16px}
+.win.PAGADO{background:var(--ok);border-color:var(--ok);color:#fff}
+.win.VENCIDO{border:2px solid var(--red)}
+.win.VENCIDO b{color:var(--red)}
+.ground{height:18px;background:var(--ink);margin:0 -22px;display:flex;justify-content:center}
+.ground i{width:64px;background:var(--yel)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border:1px solid var(--ink);vertical-align:-1px;margin-right:5px;border-radius:2px}
+/* liquidacion */
+.rowg{display:grid;grid-template-columns:minmax(0,1fr) 170px 44px;gap:8px;margin-bottom:8px}
+.rowg.nro{grid-template-columns:30px minmax(0,1fr) 170px 44px;align-items:center}
+.rowg.nro>i{font-style:normal;font-weight:600;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.tot{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);padding-top:12px;margin-top:6px;font-weight:600}
+.tot b{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cc{border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:12px;background:var(--bg)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+/* comprobante */
+dialog{border:0;padding:0;border-radius:8px;max-width:min(860px,96vw);width:100%;background:var(--bg);color:var(--ink);max-height:94vh}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dbar{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px;background:var(--soft);border-bottom:1px solid var(--line);z-index:1}
+.dbar .msg{margin-right:auto;align-self:center;font-size:14px;color:var(--mute)}
+.paper{background:#fff;color:#111;padding:clamp(18px,4vw,40px);font-size:14px;position:relative;color-scheme:light}
+.paper .tit{text-align:center;border-bottom:2px solid #111;padding-bottom:10px}
+.paper .tit b{display:block;font-size:22px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+.paper .uni{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 18px;background:#f1f1ee;border:1px solid #c4c4bf;padding:12px;margin-top:14px;align-items:center}
+.paper .uni .cod{grid-row:span 2;text-align:center;border-right:1px solid #c4c4bf;padding-right:18px}
+.paper .uni .cod b{display:block;font-size:26px}
+.paper .uni .cod span,.paper .k{color:#5c5c58}
+.paper .ln{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #ddd}
+.paper .ln span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.paper .ln.dot{border-bottom:1px dotted #bbb;padding:4px 0}
+.paper .big{display:flex;justify-content:space-between;align-items:center;background:var(--yel);color:#111;padding:10px 16px;margin-top:8px;font-weight:700}
+.paper .big span:last-child{font-size:24px;font-variant-numeric:tabular-nums}
+.paper h4{font-size:12px;font-weight:700;letter-spacing:.06em;margin:20px 0 4px;border-bottom:1px solid #555;padding-bottom:3px}
+.paper .foot{margin-top:18px;border-top:2px solid #111;padding-top:10px;font-size:13px}
+.paper .foot p{margin:4px 0}
+.paper .bank{background:#f1f1ee;padding:8px;margin-top:6px}
+.stamp{position:absolute;top:22px;right:26px;border:3px solid #1a7f37;color:#1a7f37;padding:2px 10px;font-weight:700;letter-spacing:.15em;transform:rotate(-10deg);font-size:18px}
+@media(max-width:860px){.hero,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:13px}.stack td:empty{display:none}.rowg{grid-template-columns:minmax(0,1fr) 120px 44px}.rowg.nro{grid-template-columns:24px minmax(0,1fr) 110px 44px}.figs{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.prog i{transition:width .4s}}
+/* Administración */
+.alta{margin-top:24px;padding:20px;background:var(--soft);border-radius:4px}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;align-items:end}
+.fin{display:flex;align-items:end}
+[hidden]{display:none!important}
+.conbtn{display:flex;gap:6px}.conbtn input{flex:1;min-width:0;width:auto}.conbtn button{white-space:nowrap;flex:none}
+.r{text-align:right}
+tr.apagado td{color:var(--mute)}
+.clave{font-family:ui-monospace,monospace;font-size:15px;background:var(--bg);padding:1px 6px;border-radius:3px}
+.scroll{overflow-x:auto}
+#quien{white-space:nowrap}
+section{scroll-margin-top:12px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="brand">Administración<small>Edificios y accesos</small></div>
+  <nav><a href="#edificios" aria-current="page">Edificios</a><a href="#accesos">Accesos</a></nav>
+  <div class="spacer"></div>
+  <div class="save"><span id="quien"></span><button class="min" id="salir">Cerrar sesión</button></div>
+</div></header>
+<main class="band"><div class="wrap" id="app">
+  <div id="aviso" role="status"></div>
+
+  <section id="edificios" style="margin-top:28px">
+    <div class="head"><div><h1>Edificios</h1><div class="sub">Abrí un edificio para cargar sus unidades, liquidaciones y cobranzas.</div></div></div>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Edificio</th><th>Dirección</th><th class="r">Unidades</th><th class="r">Liquidaciones</th><th class="r">Accesos</th><th></th></tr></thead>
+      <tbody id="tEdificios"><tr><td colspan="6">Cargando…</td></tr></tbody>
+    </table></div>
+    <form id="fEdificio" class="alta">
+      <h2>Nuevo edificio</h2>
+      <div class="campos">
+        <div><label class="f" for="eNombre">Nombre</label><input id="eNombre" required maxlength="120" placeholder="Ej. Edificio Belgrano"></div>
+        <div><label class="f" for="eDir">Dirección (opcional)</label><input id="eDir" maxlength="200"></div>
+        <div class="fin"><button class="pri" type="submit">Crear edificio</button></div>
+      </div>
+      <p class="sub">Después completá sus datos (administrador, banco, CBU, leyenda) en la pestaña Ajustes del edificio.</p>
+    </form>
+  </section>
+
+  <section id="accesos">
+    <div class="head"><div><h1>Accesos</h1><div class="sub">Quién puede entrar con email y contraseña. Cada acceso ve solo su edificio; los administradores ven todos.</div></div></div>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Email</th><th>Nombre</th><th>Edificio</th><th>Último ingreso</th><th>Estado</th><th></th></tr></thead>
+      <tbody id="tAccesos"><tr><td colspan="6">Cargando…</td></tr></tbody>
+    </table></div>
+    <form id="fAcceso" class="alta">
+      <h2>Nuevo acceso</h2>
+      <div class="campos">
+        <div><label class="f" for="aEmail">Email</label><input id="aEmail" type="email" required maxlength="200" autocomplete="off"></div>
+        <div><label class="f" for="aNombre">Nombre (opcional)</label><input id="aNombre" maxlength="120" autocomplete="off"></div>
+        <div><label class="f" for="aEdificio">Edificio</label><select id="aEdificio" required></select></div>
+        <div><label class="f" for="aClave">Contraseña</label>
+          <div class="conbtn"><input id="aClave" required minlength="8" maxlength="200" autocomplete="new-password"><button type="button" class="min" data-generar="aClave">Generar</button></div></div>
+        <div class="fin"><button class="pri" type="submit">Crear acceso</button></div>
+      </div>
+    </form>
+  </section>
+</div></main>
+
+<dialog id="dlg"><form method="dialog" id="fEditar">
+  <div class="dbar"><span class="msg" id="dmsg"></span><button type="button" id="dcancelar">Cancelar</button><button class="pri" type="submit" id="dguardar">Guardar</button></div>
+  <div id="dbody" style="padding:20px">
+    <h2 id="dtitulo">Editar acceso</h2>
+    <div class="campos">
+      <div><label class="f" for="xEmail">Email</label><input id="xEmail" type="email" required maxlength="200"></div>
+      <div><label class="f" for="xNombre">Nombre</label><input id="xNombre" maxlength="120"></div>
+      <div><label class="f" for="xEdificio">Edificio</label><select id="xEdificio" required></select></div>
+      <div><label class="f" for="xClave">Nueva contraseña (vacío = no se cambia)</label>
+        <div class="conbtn"><input id="xClave" minlength="8" maxlength="200" autocomplete="new-password"><button type="button" class="min" data-generar="xClave">Generar</button></div></div>
+    </div>
+    <p class="sub">Si cambiás la contraseña o el edificio, esa persona tendrá que volver a entrar.</p>
+  </div>
+</form></dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let EDS = [], ACC = [], editando = null;
+
+async function api(url, opt = {}) {
+  const r = await fetch(url, { cache: 'no-store', ...opt, headers: { 'Content-Type': 'application/json', ...(opt.headers || {}) } });
+  if (r.status === 401) { location.replace('/login'); throw new Error('Sesión cerrada'); }
+  if (r.status === 204) return null;
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Error ' + r.status);
+  return d;
+}
+function aviso(msg, tipo = '') {
+  $('#aviso').innerHTML = msg ? `<div class="note ${tipo}">${msg}</div>` : '';
+  if (msg) $('#aviso').scrollIntoView({ block: 'nearest' });
+}
+function generar() {
+  const letras = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const n = crypto.getRandomValues(new Uint32Array(12));
+  return Array.from(n, x => letras[x % letras.length]).join('');
+}
+const opcionesEdificio = sel => EDS.map(e => `<option value="${e.id}">${esc(e.nombre)}</option>`).join('') +
+  '<option value="ADMIN">Administrador (todos los edificios)</option>';
+const fecha = s => s ? new Date(s).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) : 'Nunca';
+
+function pintar() {
+  $('#tEdificios').innerHTML = EDS.length ? EDS.map(e => `<tr>
+    <td><b>${esc(e.nombre)}</b></td><td>${esc(e.direccion) || '—'}</td>
+    <td class="r">${e.unidades}</td><td class="r">${e.liquidaciones}</td><td class="r">${e.accesos}</td>
+    <td class="r"><span class="acts" style="justify-content:flex-end">
+      <a class="btn min pri" href="/?edificio=${e.id}">Abrir</a>
+      <button class="min del" data-borrar-ed="${e.id}">Borrar</button></span></td></tr>`).join('')
+    : '<tr><td colspan="6">Todavía no hay edificios. Creá el primero abajo.</td></tr>';
+
+  $('#tAccesos').innerHTML = ACC.length ? ACC.map(u => `<tr${u.activo ? '' : ' class="apagado"'}>
+    <td><b>${esc(u.email)}</b>${u.yo ? ' <span class="tag">vos</span>' : ''}</td><td>${esc(u.nombre) || '—'}</td>
+    <td>${u.rol === 'ADMIN' ? '<span class="tag">Administrador</span>' : esc(u.edificio)}</td>
+    <td>${fecha(u.ultimoAcceso)}</td>
+    <td>${u.activo ? '<span class="tag PAGADO">Activo</span>' : '<span class="tag">Desactivado</span>'}</td>
+    <td class="r"><span class="acts" style="justify-content:flex-end">
+      <button class="min" data-editar="${u.id}">Editar</button>
+      ${u.yo ? '' : `<button class="min" data-activo="${u.id}">${u.activo ? 'Desactivar' : 'Activar'}</button>
+      <button class="min del" data-borrar-ac="${u.id}">Borrar</button>`}</span></td></tr>`).join('')
+    : '<tr><td colspan="6">Todavía no hay accesos. Mientras tanto se entra solo con el usuario administrador.</td></tr>';
+
+  const prev = $('#aEdificio').value;
+  $('#aEdificio').innerHTML = '<option value="">Elegí…</option>' + opcionesEdificio();
+  if (prev) $('#aEdificio').value = prev;
+}
+
+async function cargar() {
+  try {
+    [EDS, ACC] = await Promise.all([api('/api/admin/edificios'), api('/api/admin/usuarios')]);
+    pintar();
+  } catch (e) { aviso('No se pudieron cargar los datos: ' + esc(e.message), 'warn'); }
+}
+
+$('#fEdificio').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  try {
+    const nombre = $('#eNombre').value.trim();
+    const { id } = await api('/api/admin/edificios', { method: 'POST', body: JSON.stringify({ nombre, direccion: $('#eDir').value }) });
+    $('#fEdificio').reset();
+    aviso(`Edificio <b>${esc(nombre)}</b> creado. <a href="/?edificio=${id}">Abrirlo para cargar sus datos</a>.`);
+    await cargar();
+  } catch (e) { aviso(esc(e.message), 'warn'); }
+});
+
+$('#fAcceso').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const ed = $('#aEdificio').value, email = $('#aEmail').value.trim().toLowerCase(), clave = $('#aClave').value;
+  try {
+    await api('/api/admin/usuarios', { method: 'POST', body: JSON.stringify({
+      email, nombre: $('#aNombre').value, clave, rol: ed === 'ADMIN' ? 'ADMIN' : 'EDIFICIO', edificioId: ed === 'ADMIN' ? null : Number(ed),
+    }) });
+    $('#fAcceso').reset();
+    aviso(`Acceso creado. Pasale estos datos a la persona (la contraseña no se vuelve a mostrar):<br>
+      Dirección: <b>${esc(location.origin)}</b> · Email: <b>${esc(email)}</b> · Contraseña: <b class="clave">${esc(clave)}</b>
+      <button class="min" type="button" data-copiar="${esc(`${location.origin}\nEmail: ${email}\nContraseña: ${clave}`)}">Copiar</button>`);
+    await cargar();
+  } catch (e) { aviso(esc(e.message), 'warn'); }
+});
+
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  try {
+    if (b.dataset.generar) { const i = document.getElementById(b.dataset.generar); i.value = generar(); i.type = 'text'; i.focus(); }
+    else if (b.dataset.copiar) { await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = 'Copiado'; }
+    else if (b.dataset.borrarEd) {
+      const e = EDS.find(x => x.id == b.dataset.borrarEd);
+      if (!confirm(`¿Borrar el edificio ${e.nombre}? Se borran también sus unidades y sus accesos.`)) return;
+      await api('/api/admin/edificios/' + e.id, { method: 'DELETE' });
+      aviso(`Edificio <b>${esc(e.nombre)}</b> borrado.`); await cargar();
+    }
+    else if (b.dataset.borrarAc) {
+      const u = ACC.find(x => x.id === b.dataset.borrarAc);
+      if (!confirm(`¿Borrar el acceso de ${u.email}? No va a poder entrar más.`)) return;
+      await api('/api/admin/usuarios/' + u.id, { method: 'DELETE' });
+      aviso(`Acceso de <b>${esc(u.email)}</b> borrado.`); await cargar();
+    }
+    else if (b.dataset.activo) {
+      const u = ACC.find(x => x.id === b.dataset.activo);
+      await api('/api/admin/usuarios/' + u.id, { method: 'PATCH', body: JSON.stringify({ activo: !u.activo }) });
+      aviso(`Acceso de <b>${esc(u.email)}</b> ${u.activo ? 'desactivado: ya no puede entrar' : 'activado'}.`); await cargar();
+    }
+    else if (b.dataset.editar) {
+      editando = ACC.find(x => x.id === b.dataset.editar);
+      $('#dtitulo').textContent = 'Editar acceso de ' + editando.email;
+      $('#xEmail').value = editando.email; $('#xNombre').value = editando.nombre;
+      $('#xEdificio').innerHTML = opcionesEdificio();
+      $('#xEdificio').value = editando.rol === 'ADMIN' ? 'ADMIN' : String(editando.edificioId);
+      $('#xEdificio').disabled = !!editando.yo;
+      $('#xClave').value = ''; $('#xClave').type = 'password'; $('#dmsg').textContent = '';
+      $('#dlg').showModal();
+    }
+  } catch (e) { aviso(esc(e.message), 'warn'); }
+});
+
+$('#dcancelar').addEventListener('click', () => $('#dlg').close());
+$('#fEditar').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const ed = $('#xEdificio').value, clave = $('#xClave').value;
+  const cambios = { email: $('#xEmail').value.trim().toLowerCase(), nombre: $('#xNombre').value };
+  if (!editando.yo) Object.assign(cambios, { rol: ed === 'ADMIN' ? 'ADMIN' : 'EDIFICIO', edificioId: ed === 'ADMIN' ? null : Number(ed) });
+  if (clave) cambios.clave = clave;
+  try {
+    await api('/api/admin/usuarios/' + editando.id, { method: 'PATCH', body: JSON.stringify(cambios) });
+    $('#dlg').close();
+    aviso(clave
+      ? `Contraseña nueva para <b>${esc(cambios.email)}</b>: <b class="clave">${esc(clave)}</b> <button class="min" type="button" data-copiar="${esc(clave)}">Copiar</button> (no se vuelve a mostrar)`
+      : `Acceso de <b>${esc(cambios.email)}</b> actualizado.`);
+    await cargar();
+  } catch (e) { $('#dmsg').textContent = e.message; }
+});
+
+$('#salir').addEventListener('click', async () => {
+  try { await fetch('/api/salir', { method: 'POST' }); } catch {}
+  location.replace('/login?salio=1');
+});
+for (const a of document.querySelectorAll('nav a')) a.addEventListener('click', () => {
+  for (const x of document.querySelectorAll('nav a')) x.removeAttribute('aria-current');
+  a.setAttribute('aria-current', 'page');
+});
+
+api('/api/yo').then(y => { $('#quien').textContent = y.email; }).catch(() => {});
+cargar();
+</script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "./db";
+import type { Prisma } from "@/generated/prisma/client";
 import {
   aCentavos, centavosADecimal, estadoCuota, gastosDeUnidad, porcentualAEscalado, prorratear, sumar, totalAPagar,
 } from "./calculos";
@@ -34,11 +35,12 @@ const fechaDb = (s: string) => {
 const pctDb = (p: number) => (p / 10000).toFixed(4);
 
 /** Lee todo desde la base y lo arma en el formato de la interfaz. */
-export async function leerEstado(): Promise<{ estado: Estado; revision: number } | null> {
+export async function leerEstado(edificioId: number): Promise<{ estado: Estado; revision: number } | null> {
   const [cfg, unidades, liqs, maxPago] = await Promise.all([
-    prisma.configuracion.findUnique({ where: { id: 1 } }),
-    prisma.unidad.findMany({ orderBy: [{ piso: "asc" }, { departamento: "asc" }] }),
+    prisma.edificio.findUnique({ where: { id: edificioId } }),
+    prisma.unidad.findMany({ where: { edificioId }, orderBy: [{ piso: "asc" }, { departamento: "asc" }] }),
     prisma.liquidacion.findMany({
+      where: { edificioId },
       orderBy: [{ anio: "asc" }, { mes: "asc" }],
       include: {
         gastos: { orderBy: { orden: "asc" }, include: { exclusiones: true } },
@@ -46,7 +48,7 @@ export async function leerEstado(): Promise<{ estado: Estado; revision: number }
         cuotas: { include: { pagos: { orderBy: { numero: "asc" } } } },
       },
     }),
-    prisma.pago.aggregate({ _max: { numero: true } }),
+    prisma.pago.aggregate({ where: { edificioId }, _max: { numero: true } }),
   ]);
   if (!cfg) return null;
   const estado: Estado = {
@@ -89,6 +91,8 @@ export async function leerEstado(): Promise<{ estado: Estado; revision: number }
 }
 
 export class Conflicto extends Error {}
+/** Se mandaron identificadores de otro edificio. */
+export class DatosAjenos extends Error {}
 
 const entero = (n: unknown, campo: string) => {
   if (!Number.isInteger(n)) throw new Error(`Valor inválido en ${campo}`);
@@ -107,8 +111,9 @@ const id = (s: unknown) => {
  * Guarda el estado completo. Sincroniza las tablas (altas, cambios y bajas de gastos, conceptos y pagos)
  * y recalcula las cuotas de cada unidad con las mismas reglas que la interfaz.
  * `revision` evita pisar cambios de otra persona: si la base cambió desde que se leyó, se rechaza.
+ * Todo queda dentro de `edificioId`: si algún identificador pertenece a otro edificio, no se guarda nada.
  */
-export async function guardarEstado(e: Estado, revision: number): Promise<number> {
+export async function guardarEstado(edificioId: number, e: Estado, revision: number): Promise<number> {
   // Validación básica de forma (la interfaz está detrás de usuario y contraseña, pero no se confía a ciegas)
   const c = e.config;
   const cfg = {
@@ -127,14 +132,17 @@ export async function guardarEstado(e: Estado, revision: number): Promise<number
 
   return prisma.$transaction(
     async (tx) => {
-      const actual = await tx.configuracion.findUnique({ where: { id: 1 } });
-      if (actual && actual.revision !== revision) throw new Conflicto("Otra persona guardó cambios antes. Recargá la página.");
+      // Bloquea la fila del edificio: dos guardados del mismo edificio no se mezclan
+      const [actual] = await tx.$queryRaw<{ revision: number }[]>`SELECT "revision" FROM "Configuracion" WHERE "id" = ${edificioId} FOR UPDATE`;
+      if (!actual) throw new Error("El edificio no existe.");
+      if (actual.revision !== revision) throw new Conflicto("Otra persona guardó cambios antes. Recargá la página.");
+      await verificarPertenencia(tx, edificioId, e);
       const nueva = revision + 1;
-      await tx.configuracion.upsert({ where: { id: 1 }, update: { ...cfg, revision: nueva }, create: { id: 1, ...cfg, revision: nueva } });
+      await tx.edificio.update({ where: { id: edificioId }, data: { ...cfg, revision: nueva } });
 
       for (const u of unidades) {
         const { id: uid, ...data } = u;
-        await tx.unidad.upsert({ where: { id: uid }, update: data, create: { id: uid, ...data } });
+        await tx.unidad.upsert({ where: { id: uid }, update: data, create: { id: uid, edificioId, ...data } });
       }
       const pctDe = new Map(e.unidades.map((u) => [u.id, u.pct]));
       const activas = new Set(e.unidades.filter((u) => u.activa).map((u) => u.id));
@@ -148,7 +156,7 @@ export async function guardarEstado(e: Estado, revision: number): Promise<number
           estado: l.estado === "CERRADA" ? ("CERRADA" as const) : ("BORRADOR" as const),
           observaciones: texto(l.obs ?? "", "observaciones", 2000) || null, generadaAt: new Date(),
         };
-        await tx.liquidacion.upsert({ where: { id: lid }, update: ld, create: { id: lid, ...ld } });
+        await tx.liquidacion.upsert({ where: { id: lid }, update: ld, create: { id: lid, edificioId, ...ld } });
 
         // Gastos comunes y a quién no se cobran
         const gIds = l.gastos.map((g) => id(g.id));
@@ -208,7 +216,7 @@ export async function guardarEstado(e: Estado, revision: number): Promise<number
         await tx.pago.deleteMany({ where: { cuota: { liquidacionId: lid }, id: { notIn: pIds } } });
         for (const p of l.pagos) {
           const pd = {
-            cuotaId: cuotaDe.get(p.u)!, numero: entero(p.n, "número de recibo"), fecha: fechaDb(p.f),
+            edificioId, cuotaId: cuotaDe.get(p.u)!, numero: entero(p.n, "número de recibo"), fecha: fechaDb(p.f),
             monto: centavosADecimal(entero(p.m, "monto pagado")), medio: texto(p.medio ?? "", "medio", 40) || null,
             comprobante: texto(p.comp ?? "", "comprobante", 80) || null,
           };
@@ -217,13 +225,29 @@ export async function guardarEstado(e: Estado, revision: number): Promise<number
         await tx.cuota.deleteMany({ where: { liquidacionId: lid, unidadId: { notIn: [...cuotaDe.keys()] }, pagos: { none: {} } } });
       }
       // Liquidaciones que ya no están en la interfaz (solo si no tienen pagos)
-      await tx.liquidacion.deleteMany({ where: { id: { notIn: liqIds }, cuotas: { none: { pagos: { some: {} } } } } });
-      // Mantener la numeración automática de recibos por encima del último número usado
-      await tx.$executeRawUnsafe(
-        `SELECT setval(pg_get_serial_sequence('"Pago"', 'numero'), GREATEST((SELECT COALESCE(MAX(numero), 0) FROM "Pago"), 1))`,
-      );
+      await tx.liquidacion.deleteMany({
+        where: { edificioId, id: { notIn: liqIds }, cuotas: { none: { pagos: { some: {} } } } },
+      });
       return nueva;
     },
     { timeout: 30000, maxWait: 10000 },
   );
+}
+
+/** Si algún identificador que manda la interfaz ya existe en otro edificio, se rechaza todo el guardado. */
+async function verificarPertenencia(tx: Prisma.TransactionClient, edificioId: number, e: Estado) {
+  const ajeno = { not: edificioId };
+  const uIds = e.unidades.map((u) => id(u.id));
+  const lIds = e.liqs.map((l) => id(l.id));
+  const gIds = e.liqs.flatMap((l) => l.gastos.map((g) => id(g.id)));
+  const cIds = e.liqs.flatMap((l) => l.conceptos.map((c) => id(c.id)));
+  const pIds = e.liqs.flatMap((l) => l.pagos.map((p) => id(p.id)));
+  const cuentas = await Promise.all([
+    tx.unidad.count({ where: { id: { in: uIds }, edificioId: ajeno } }),
+    tx.liquidacion.count({ where: { id: { in: lIds }, edificioId: ajeno } }),
+    tx.gastoComun.count({ where: { id: { in: gIds }, liquidacion: { edificioId: ajeno } } }),
+    tx.conceptoAdicional.count({ where: { id: { in: cIds }, liquidacion: { edificioId: ajeno } } }),
+    tx.pago.count({ where: { id: { in: pIds }, edificioId: ajeno } }),
+  ]);
+  if (cuentas.some((n) => n > 0)) throw new DatosAjenos("Hay datos que pertenecen a otro edificio. Recargá la página.");
 }

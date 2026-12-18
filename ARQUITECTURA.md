@@ -1,22 +1,22 @@
-# Arquitectura – Sistema de Expensas (Edificio SELIN ISSA)
+# Arquitectura – Sistema de Expensas (varios edificios)
 
 ## Stack
 | Capa | Tecnología |
 |---|---|
-| Web (frontend + backend) | **Next.js 16** (App Router, Server Components, Server Actions), TypeScript |
-| Estilos | Tailwind CSS 4 |
-| Base de datos | **PostgreSQL 16** |
-| ORM / migraciones | **Prisma 7** (cliente sin motor Rust, adaptador `@prisma/adapter-pg`) |
-| PDF | `@react-pdf/renderer` (generado en el servidor, en rutas `/api/pdf/...`) |
+| Interfaz | Página única `public/index.html` (HTML + JS sin framework); PDF en el navegador con jsPDF (`public/vendor/`) |
+| Administración | `public/admin.html` (edificios y accesos), `public/login.html` |
+| Servidor | **Next.js 16** (solo rutas `route.ts` y `proxy.ts`), TypeScript |
+| Base de datos | **PostgreSQL** (Supabase en producción) |
+| ORM / migraciones | **Prisma 7** (adaptador `@prisma/adapter-pg`) |
 | Tests | Vitest |
 
-No hay una API REST separada: las pantallas son Server Components que leen de Prisma, y los formularios
-llaman a **Server Actions** (`src/app/acciones.ts`). Solo los PDF se sirven por rutas HTTP (`route.ts`).
-
 ```
-Navegador ──form/Server Action──▶ acciones.ts ──▶ servicios.ts ──▶ Prisma ──▶ PostgreSQL
-    ▲                                   │
-    └──── Server Components (páginas) ◀─┘   /api/pdf/* ──▶ pdf.tsx (react-pdf)
+login.html ──POST /api/login──▶ cookie de sesión firmada (usuario, rol, versión)
+                                      │
+proxy.ts: verifica la firma en cada pedido (sin sesión → /login; /admin solo administradores)
+                                      │
+index.html ──GET/PUT /api/estado[?edificio=ID]──▶ acceso.ts (usuario activo y su edificio) ──▶ estado.ts ──▶ Prisma
+admin.html ──/api/admin/{edificios,usuarios}──▶ acceso.ts (solo ADMIN) ──▶ Prisma
                          ▲
                 lib/calculos.ts  (lógica pura: prorrateo, redondeo, mora; con tests)
 ```
@@ -26,51 +26,49 @@ Navegador ──form/Server Action──▶ acciones.ts ──▶ servicios.ts �
 prisma/
   schema.prisma          Modelos
   migrations/            Migraciones SQL
-  seed.ts                Datos iniciales (SELIN ISSA, 2°12, Noviembre/2026)
+  seed.ts                Datos iniciales (edificio 1: SELIN ISSA, 2°12, Noviembre/2026)
+public/
+  index.html             Interfaz de un edificio (Panel, Liquidación, Conceptos, Cobranzas, Unidades, Ajustes)
+  admin.html             Administración: edificios y accesos
+  login.html             Entrada con email y contraseña
 src/
+  proxy.ts               Exige sesión en todo (menos /login)
   lib/
     calculos.ts          ★ Lógica de negocio PURA (centavos enteros, BigInt para redondeo)
-    formato.ts           Formato es-AR ($ 1.191.950,00) y parseo de montos ingresados
-    servicios.ts         Generar cuotas, crear/duplicar liquidación, datos de comprobantes
-    consultas.ts         Resúmenes (recaudado, pendiente, morosos, mora sugerida)
-    recibos.ts           Datos del recibo de pago
-    pdf.tsx              Plantillas PDF (comprobante A4, recibo A5)
-    db.ts                Cliente Prisma
-  app/
-    page.tsx                         Dashboard
-    unidades/                        ABM de unidades funcionales
-    liquidaciones/                   Lista + nueva (con duplicado del mes anterior)
-    liquidaciones/[id]/              Gastos comunes, adicionales, generar/cerrar, resultado
-    liquidaciones/[id]/imprimir/     Todos los comprobantes (vista impresión)
-    comprobantes/[id]/               Comprobante individual (vista impresión)
-    cobranzas/                       Pagos rápidos, saldo, mora
-    recibos/[id]/                    Recibo de pago (vista impresión)
-    configuracion/                   Datos del edificio, banco, vencimiento, % recargo
-    api/pdf/{cuota,liquidacion,recibo}/[id]/route.ts   PDFs
-    acciones.ts                      Server Actions (todas las escrituras)
-  components/                        UI (Comprobante, FormPago, SelectorUnidades, ...)
-tests/calculos.test.ts               Pruebas unitarias
+    estado.ts            Lee y guarda el estado completo de un edificio (con control de pertenencia)
+    sesion.ts            Cookie de sesión firmada (HMAC, Web Crypto)
+    claves.ts            Hash de contraseñas (scrypt) y validaciones
+    acceso.ts            Usuario actual (comprobado en la base) y edificio del pedido
+    admin.ts             Ayudas de las rutas de administración
+    formato.ts, db.ts, conexion.ts
+  app/api/
+    login, salir, yo                 Sesión
+    estado                           Estado del edificio (GET/PUT)
+    admin/edificios[/id]             Alta, lista y baja de edificios
+    admin/usuarios[/id]              Alta, lista, cambios y baja de accesos
+tests/                   Pruebas unitarias (cálculos, sesión, contraseñas)
 ```
 
 ## Modelo de datos (Prisma)
 
 ```
-Configuracion (1 fila)
-Unidad ──< Cuota >── Liquidacion ──< GastoComun
-  │          │            └──< ConceptoAdicional ──< ConceptoAdicionalUnidad >── Unidad
-  │          └──< Pago
+Edificio (tabla Configuracion) ──< Usuario
+   ├──< Unidad ──< Cuota >── Liquidacion ──< GastoComun ──< GastoComunExclusion >── Unidad
+   │                 │            └──< ConceptoAdicional ──< ConceptoAdicionalUnidad >── Unidad
+   ├──< Liquidacion  └──< Pago >── Edificio
 ```
 
 | Modelo | Campos clave | Notas |
 |---|---|---|
-| `Configuracion` | nombreEdificio, administrador, telefonoAdmin, banco, numeroCuenta, cbu, alias, diaVencimiento (10), recargoMensualPct (10), leyenda | Una sola fila (`id = 1`) |
-| `Unidad` | piso, departamento (único juntos → `2°12`), propietario, inquilino, porcentual `Decimal(7,4)`, activa | La baja de una unidad con historial la marca inactiva |
-| `Liquidacion` | mes, anio (único juntos), fechaVencimiento, estado `BORRADOR/CERRADA`, generadaAt | |
-| `GastoComun` | descripcion, monto `Decimal(14,2)`, orden | Se prorratea por porcentual |
+| `Edificio` (tabla `Configuracion`) | nombreEdificio, administrador, telefonoAdmin, banco, numeroCuenta, cbu, alias, diaVencimiento (10), recargoMensualPct (10), leyenda, revision | Un registro por edificio. `revision` evita pisar cambios de otra persona |
+| `Usuario` | email (único, minúsculas), claveHash (scrypt), rol `ADMIN/EDIFICIO`, edificio, activo, version, ultimoAcceso | `version` sube al cambiar contraseña, desactivar o mover de edificio: cierra sus sesiones |
+| `Unidad` | edificio, piso, departamento (únicos juntos por edificio), propietario, inquilino, teléfono inquilino, porcentual `Decimal(7,4)`, activa | |
+| `Liquidacion` | edificio, mes, anio (únicos juntos por edificio), fechaVencimiento, estado `BORRADOR/CERRADA` | |
+| `GastoComun` | descripcion, monto `Decimal(14,2)`, orden, exclusiones | Se prorratea por porcentual entre las unidades que lo pagan |
 | `ConceptoAdicional` | descripcion, montoDefault | Fuera del porcentual |
-| `ConceptoAdicionalUnidad` | concepto, unidad, monto | Asignación a una o varias unidades, con monto individual opcional |
-| `Cuota` | porcentual, expensasComunes, adicionales, recargo, saldoAFavor, total, estado `PENDIENTE/PARCIAL/PAGADO`, detalleAdicionales (JSON) | **Foto** del cálculo: si después cambia el porcentual de la unidad, las liquidaciones cerradas no cambian |
-| `Pago` | numero (autoincremental → Nº de recibo), fecha, monto, medio, comprobante, observaciones | Se admiten pagos parciales |
+| `ConceptoAdicionalUnidad` | concepto, unidad, monto | Asignación a una o varias unidades |
+| `Cuota` | porcentual, baseGastos, expensasComunes, adicionales, recargo, saldoAFavor, total, estado `PENDIENTE/PARCIAL/PAGADO`, detalleAdicionales (JSON) | Se recalcula al guardar |
+| `Pago` | edificio, numero (Nº de recibo, correlativo por edificio), fecha, monto, medio, comprobante | Se admiten pagos parciales |
 
 ## Reglas de cálculo (`src/lib/calculos.ts`)
 - Todo se calcula en **centavos enteros**; los porcentuales se escalan ×10.000 (1,81% → 18100). No se usa coma flotante.

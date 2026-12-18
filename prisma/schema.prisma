@@ -1,4 +1,4 @@
-// Sistema de liquidación de expensas – Edificio SELIN ISSA
+// Sistema de liquidación de expensas – varios edificios
 // Montos: Decimal(14,2) en pesos. Porcentuales: Decimal(7,4) (ej. 1.8100 = 1,81%).
 
 generator client {
@@ -10,9 +10,9 @@ datasource db {
   provider = "postgresql"
 }
 
-/// Configuración global (una sola fila, id = 1)
-model Configuracion {
-  id                 Int      @id @default(1)
+/// Un edificio y sus datos fijos (tabla "Configuracion": antes había uno solo, el id 1)
+model Edificio {
+  id                 Int      @id @default(autoincrement())
   nombreEdificio     String
   direccion          String?
   administrador      String
@@ -26,11 +26,49 @@ model Configuracion {
   leyenda            String
   /// Se incrementa en cada guardado de la interfaz (evita pisar cambios de otra persona)
   revision           Int      @default(0)
+  createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
+
+  unidades           Unidad[]
+  liquidaciones      Liquidacion[]
+  pagos              Pago[]
+  usuarios           Usuario[]
+
+  @@map("Configuracion")
+}
+
+enum Rol {
+  /// Ve y administra todos los edificios y los accesos
+  ADMIN
+  /// Solo su edificio
+  EDIFICIO
+}
+
+/// Acceso al sistema (email y contraseña)
+model Usuario {
+  id           String    @id @default(cuid())
+  /// Siempre en minúsculas
+  email        String    @unique
+  nombre       String?
+  /// "scrypt$<sal>$<hash>" (nunca la contraseña)
+  claveHash    String
+  rol          Rol       @default(EDIFICIO)
+  edificioId   Int?
+  edificio     Edificio? @relation(fields: [edificioId], references: [id], onDelete: Cascade)
+  activo       Boolean   @default(true)
+  /// Se incrementa al cambiar la contraseña, desactivar o mover de edificio: cierra sus sesiones abiertas
+  version      Int       @default(0)
+  ultimoAcceso DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([edificioId])
 }
 
 model Unidad {
   id               String   @id @default(cuid())
+  edificioId       Int
+  edificio         Edificio @relation(fields: [edificioId], references: [id], onDelete: Cascade)
   piso             Int
   departamento     String
   propietario      String
@@ -47,7 +85,7 @@ model Unidad {
   asignaciones     ConceptoAdicionalUnidad[]
   gastosExcluidos  GastoComunExclusion[]
 
-  @@unique([piso, departamento])
+  @@unique([edificioId, piso, departamento])
 }
 
 enum EstadoLiquidacion {
@@ -57,6 +95,8 @@ enum EstadoLiquidacion {
 
 model Liquidacion {
   id               String            @id @default(cuid())
+  edificioId       Int
+  edificio         Edificio          @relation(fields: [edificioId], references: [id], onDelete: Cascade)
   mes              Int               // 1..12
   anio             Int
   fechaVencimiento DateTime          @db.Date
@@ -71,7 +111,7 @@ model Liquidacion {
   conceptos        ConceptoAdicional[]
   cuotas           Cuota[]
 
-  @@unique([anio, mes])
+  @@unique([edificioId, anio, mes])
 }
 
 /// Gasto común prorrateable por porcentual
@@ -155,7 +195,10 @@ model Cuota {
 
 model Pago {
   id           String   @id @default(cuid())
-  numero       Int      @default(autoincrement()) @unique
+  edificioId   Int
+  edificio     Edificio @relation(fields: [edificioId], references: [id], onDelete: Cascade)
+  /// Número de recibo, correlativo dentro de cada edificio
+  numero       Int
   cuotaId      String
   cuota        Cuota    @relation(fields: [cuotaId], references: [id], onDelete: Cascade)
   fecha        DateTime @db.Date
@@ -166,4 +209,5 @@ model Pago {
   createdAt    DateTime @default(now())
 
   @@index([cuotaId])
+  @@unique([edificioId, numero])
 }

@@ -1,6 +1,6 @@
-# Expensas – Edificio SELIN ISSA
+# Expensas – varios edificios
 
-Sistema web para la liquidación mensual de expensas: unidades funcionales, gastos comunes prorrateados por
+Sistema web para la liquidación mensual de expensas de uno o varios edificios: unidades funcionales, gastos comunes prorrateados por
 porcentual, conceptos adicionales, cobranzas con recargo por mora, comprobantes (impresión y PDF) y recibos de pago.
 
 Arquitectura y modelo de datos: ver [ARQUITECTURA.md](./ARQUITECTURA.md).
@@ -64,6 +64,9 @@ El proyecto ya está preparado para Vercel. Al desplegar, aplica las migraciones
    - `ACCESO_USUARIO`: el usuario (ej. `admin`)
    - `ACCESO_CLAVE`: una contraseña larga
 
+   Ese es el **administrador principal**: siempre puede entrar, aunque se borren todos los accesos de la base.
+   Desde `/admin` crea los edificios y los accesos (email y contraseña) de cada uno.
+
    Sin estas dos variables el sistema publicado no se muestra (responde "Falta configurar…"), para que nunca quede
    abierto a cualquiera con el link.
 4. **Desplegar.** *Deployments* → *Redeploy* (o hacé un push a `main`). Las migraciones se aplican solas.
@@ -95,12 +98,28 @@ las mismas variables si las marcás también para *Preview*.
 - **Guardado:** cada cambio se guarda solo en la base, 1,5 segundos después (arriba a la derecha dice "Guardando…" /
   "Guardado"). Si dos personas editan a la vez, la segunda recibe "Otra persona guardó cambios: recargá la página"
   en lugar de pisar los datos.
-- **API:** `GET /api/estado` arma el estado completo desde PostgreSQL y `PUT /api/estado` lo guarda
+- **API:** `GET /api/estado` arma el estado completo de un edificio desde PostgreSQL y `PUT /api/estado` lo guarda
   (`src/lib/estado.ts`): sincroniza unidades, liquidaciones, gastos y a quién se cobran, conceptos y sus unidades,
   pagos, y recalcula las cuotas de cada unidad con las reglas de `src/lib/calculos.ts`.
-- **Acceso:** pantalla de entrada (`/login`) con usuario y contraseña; deja una cookie de sesión firmada por 7 días
-  (`src/lib/sesion.ts`, `src/proxy.ts`). El botón **Cerrar sesión** guarda lo pendiente y sale. Cambiar
-  `ACCESO_CLAVE` cierra todas las sesiones abiertas.
+- **Varios edificios:** cada edificio (tabla `Configuracion`, modelo `Edificio`) tiene sus unidades, liquidaciones y
+  su propia numeración de recibos. Al guardar se comprueba que todos los datos sean de ese edificio: un acceso no
+  puede leer ni modificar otro edificio aunque mande identificadores a mano.
+- **Accesos:** pantalla de entrada (`/login`) con email y contraseña (hash scrypt; nunca se guarda la contraseña).
+  Dos roles:
+  - **Administrador:** entra a `/admin` (Edificios y Accesos): da de alta y borra edificios (solo si no tienen
+    liquidaciones), abre cualquiera (`/?edificio=ID`, botón **← Edificios** para volver) y crea, edita, desactiva o
+    borra accesos. Al crear un acceso o cambiarle la contraseña, la muestra una sola vez para pasársela a la persona.
+  - **Edificio:** entra directo a su edificio y no ve los demás ni la administración.
+- **Sesión:** cookie firmada por 7 días (`src/lib/sesion.ts`, `src/proxy.ts`, `src/lib/acceso.ts`). Cambiarle la
+  contraseña a alguien, desactivarlo o cambiarle el edificio cierra sus sesiones abiertas al instante. El botón
+  **Cerrar sesión** guarda lo pendiente y sale. Cambiar `SESION_SECRETO` (o `ACCESO_CLAVE` si no está) cierra
+  todas las sesiones.
+
+## Edificio nuevo
+1. Como administrador, en `/admin` → **Nuevo edificio** (nombre y dirección) → **Abrir**.
+2. Completar **Ajustes** (administrador, banco, CBU, alias, leyenda) y cargar las **Unidades** con su porcentual.
+3. **Crear la primera liquidación**.
+4. En `/admin` → **Nuevo acceso**: email, edificio y contraseña (botón **Generar**), y pasarle los datos a la persona.
 
 ## Flujo mensual
 1. **Liquidación → Nueva liquidación** del mes, con "Duplicar gastos y conceptos del mes anterior" tildado

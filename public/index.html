@@ -24,7 +24,7 @@ nav a:hover{background:var(--soft)}
 nav a[aria-current]{background:var(--ink);color:var(--bg)}
 .spacer{flex:1}
 .save{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
-.save>span,#salir{white-space:nowrap}#periodo{width:auto}
+[hidden]{display:none!important}.save>span,#salir,#aEdificios{white-space:nowrap}a.btn{display:inline-flex;align-items:center;text-decoration:none}a.btn.min{min-height:36px;padding:0 10px;font-size:14px;border-color:var(--line)}a.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}#periodo{width:auto}
 main{padding-block:28px 64px}
 h1{font-weight:300;font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0}
 h2{font-weight:600;font-size:19px;margin:0 0 12px}
@@ -122,12 +122,12 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <div class="brand" id="brand">Edificio SELIN ISSA<small>Liquidación de expensas</small></div>
+  <div class="brand" id="brand">Cargando…<small>Liquidación de expensas</small></div>
   <nav id="nav">
     <a href="#panel">Panel</a><a href="#liquidacion">Liquidación</a><a href="#conceptos">Conceptos</a><a href="#cobranzas">Cobranzas</a><a href="#unidades">Unidades</a><a href="#ajustes">Ajustes</a>
   </nav>
   <div class="spacer"></div>
-  <div class="save"><select id="periodo" aria-label="Período"></select><span id="estadoGuardado">Cargando…</span><button class="pri" id="guardar" hidden>Guardar</button><button class="min" id="salir">Cerrar sesión</button></div>
+  <div class="save"><a class="btn min" id="aEdificios" href="/admin" hidden>← Edificios</a><select id="periodo" aria-label="Período"></select><span id="estadoGuardado">Cargando…</span><button class="pri" id="guardar" hidden>Guardar</button><button class="min" id="salir">Cerrar sesión</button></div>
 </div></header>
 <main class="band"><div class="wrap" id="app">Cargando…</div></main>
 <dialog id="dlg"><div class="dbar"><span class="msg" id="dmsg"></span><span id="dacts"></span><button id="dcerrar">Cerrar</button></div><div id="dbody"></div></dialog>
@@ -182,6 +182,8 @@ function avanzar(d, o, n) {
 }
 
 /* ───── Estado ───── */
+const EID = new URLSearchParams(location.search).get('edificio');
+const API = '/api/estado' + (EID ? '?edificio=' + encodeURIComponent(EID) : '');
 let S, liqId, dirty = false, abierto = null, REV = 0, guardando = false, tAuto = null;
 const nid = p => p + (++S.seq);
 const L = () => S.liqs.find(l => l.id === liqId) || S.liqs[0];
@@ -223,7 +225,7 @@ async function guardar() {
   guardando = true; pintarGuardado();
   const enviado = S.rev;
   try {
-    const r = await fetch('/api/estado', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ estado: S, revision: REV }) });
+    const r = await fetch(API, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ estado: S, revision: REV }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(d.error || 'error ' + r.status), { code: d.code });
     REV = d.revision;
@@ -243,6 +245,9 @@ function render() {
   const v = VISTAS[location.hash.slice(1)] ? location.hash.slice(1) : 'panel';
   document.querySelectorAll('#nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + v));
   const sel = $('#periodo');
+  sel.hidden = !S.liqs.length;
+  // Sin liquidaciones, solo Unidades y Ajustes tienen sentido; el resto muestra la bienvenida
+  if (!S.liqs.length && v !== 'unidades' && v !== 'ajustes') { bienvenida(); return; }
   sel.innerHTML = [...S.liqs].sort((a, b) => b.anio - a.anio || b.mes - a.mes).map(l => `<option value="${esc(l.id)}"${l.id === L().id ? ' selected' : ''}>${esc(periodo(l))}</option>`).join('');
   $('#brand').firstChild.textContent = S.config.nombre;
   $('#app').innerHTML = VISTAS[v]();
@@ -643,11 +648,15 @@ addEventListener('hashchange', () => { abierto = null; render(); sugerirPago(); 
 
 async function start() {
   try {
-    const r = await fetch('/api/estado', { cache: 'no-store' });
+    const r = await fetch(API, { cache: 'no-store' });
     if (r.status === 401) { location.replace('/login'); return; }
+    if (r.status === 400 && !EID) { location.replace('/admin'); return; } // administrador sin edificio elegido
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || 'error ' + r.status);
     S = d.estado; REV = d.revision;
+    if (d.sesion?.rol === 'ADMIN') $('#aEdificios').hidden = false;
+    $('#brand').firstChild.textContent = S.config.nombre || 'Edificio';
+    document.title = (S.config.nombre || 'Edificio') + ' · Expensas';
   } catch (e) {
     $('#app').innerHTML = `<div class="note warn">No se pudieron cargar los datos: ${esc(e.message)}. Recargá la página.</div>`;
     $('#estadoGuardado').textContent = 'Sin conexión';
@@ -655,8 +664,18 @@ async function start() {
   }
   liqId = [...S.liqs].sort((a, b) => b.anio - a.anio || b.mes - a.mes)[0]?.id;
   pintarGuardado();
-  if (!S.liqs.length) { $('#app').innerHTML = '<div class="head"><div><h1>Bienvenido</h1><div class="sub">Todavía no hay liquidaciones.</div></div><div class="acts"><button class="pri" data-a="nueva">Crear la primera liquidación</button></div></div>'; return; }
   render();
+}
+function bienvenida() {
+  const hay = S.unidades.length, datos = S.config.admin && S.config.cbu;
+  $('#app').innerHTML = `<div class="head"><div><h1>Bienvenido</h1><div class="sub">Todavía no hay liquidaciones en ${esc(S.config.nombre || 'este edificio')}.</div></div>
+    <div class="acts"><button class="pri" data-a="nueva">Crear la primera liquidación</button></div></div>
+    <div class="note">Para empezar:
+      <ol style="margin:8px 0 0;padding-left:20px">
+        <li>${datos ? '✓ ' : ''}Completá los datos del edificio (administrador, banco, CBU, leyenda) en <a href="#ajustes">Ajustes</a>.</li>
+        <li>${hay ? `✓ ${hay} unidad${hay > 1 ? 'es' : ''} cargada${hay > 1 ? 's' : ''}. ` : ''}Cargá las unidades con su porcentual en <a href="#unidades">Unidades</a>.</li>
+        <li>Creá la primera liquidación y cargá sus gastos comunes.</li>
+      </ol></div>`;
 }
 start();
 }

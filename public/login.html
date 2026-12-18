@@ -25,13 +25,13 @@ button{font:inherit;font-size:15px;font-weight:500;min-height:44px;width:100%;bo
 </head>
 <body>
 <main>
-  <div class="brand">Edificio SELIN ISSA<small>Liquidación de expensas</small></div>
+  <div class="brand">Expensas<small>Liquidación de expensas por edificio</small></div>
   <div class="roof" aria-hidden="true"></div>
-  <div class="error" id="error" role="alert" hidden>Usuario o contraseña incorrectos.</div>
+  <div class="error" id="error" role="alert" hidden>Email o contraseña incorrectos.</div>
   <div class="chau" id="chau" role="status" hidden>Cerraste la sesión.</div>
   <form method="post" action="/api/login">
-    <label for="usuario">Usuario</label>
-    <input id="usuario" name="usuario" autocomplete="username" autocapitalize="none" required autofocus>
+    <label for="usuario">Email</label>
+    <input id="usuario" name="usuario" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
     <label for="clave">Contraseña</label>
     <input id="clave" name="clave" type="password" autocomplete="current-password" required>
     <button type="submit">Entrar</button>
